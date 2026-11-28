@@ -1,49 +1,87 @@
 === ADR-1: Use Groovy as Primary Scripting Language
 
-* **Status**: Accepted (inferred) — carried forward from v3, rationale reconstructed from the codebase
-* **Context**: docToolchain uses scripts in multiple languages. The team needed a consistent primary language for maintainability.
+* **Status**: Accepted (inferred) — carried forward from v3, rationale reconstructed from the codebase. Alternatives extended in v4 with Python, Go and Ruby; the decision stands.
+* **Context**: docToolchain uses scripts in multiple languages. The team needed a consistent primary language for maintainability. With Gradle removed (ADR-3), v4 is a natural point to ask whether a rewrite in another language pays off.
+Two facts constrain the choice more than any language feature:
+** **Asciidoctor itself is Ruby.** The only complete implementations are Asciidoctor (Ruby) and AsciidoctorJ (Ruby on JRuby). Python and Go have no feature-complete AsciiDoc processor; `asciidoc-py` is the legacy predecessor and `libasciidoc` covers a subset. Asciidoctor PDF and Asciidoctor Diagram are Ruby as well.
+** **The other core libraries are Java.** PlantUML, Apache POI (Excel/PowerPoint) and jsoup run on the JVM. A non-JVM language reaches them only through a subprocess or a bridge.
+** **Consequence:** every candidate ships the Ruby runtime, the JVM, or both. A Go single binary or a lean Python install does not remove that runtime; it adds another one.
 * **Decision**: Use Groovy for all scripting tasks. Exception: Visual Basic for Windows COM automation (Enterprise Architect, PowerPoint export) where no Java library exists.
 * **Alternatives considered**:
 
-[cols="1,1,1,1", options="header"]
+[cols="2,1,1,1,1,1,1", options="header"]
 |===
-|Criterion |Groovy |Kotlin (script) |Plain Java
+|Criterion |Groovy |Kotlin (script) |Plain Java |Python |Go |Ruby
 
 |No compilation step (QS-11)
 |+1 (runs as script)
 |0 (kotlinc startup is slow)
 |–1 (requires compile)
+|+1 (interpreted)
+|–1 (requires compile)
+|+1 (interpreted)
 
-|Java interop / ecosystem reuse
+|Asciidoctor access (in-process)
+|+1 (AsciidoctorJ)
+|+1 (AsciidoctorJ)
+|+1 (AsciidoctorJ)
+|–1 (subprocess to Ruby or JVM)
+|–1 (subprocess to Ruby or JVM)
+|+1 (native Asciidoctor)
+
+|Java interop / ecosystem reuse (PlantUML, POI, jsoup)
 |+1 (seamless)
 |+1 (seamless)
 |+1 (native)
+|–1 (subprocess or JPype bridge)
+|–1 (subprocess only)
+|–1 (CRuby has no JVM access; JRuby brings back the JVM)
 
 |Contributor friendliness (QS-1)
 |+1 (forgiving, dynamic)
 |0 (stricter, less known here)
 |–1 (verbose, ceremony)
+|? (largest general pool, but new to this community)
+|? (simple language, but static and verbose for scripting)
+|? (Asciidoctor community knows it, small pool otherwise)
 
 |Config DSL (`ConfigSlurper`)
 |+1 (built-in)
 |–1 (no equivalent)
 |–1 (none)
+|–1 (needs a parser for Groovy configs)
+|–1 (needs a parser for Groovy configs)
+|0 (internal DSLs possible, no drop-in)
 
 |Existing codebase fit
 |+1 (already Groovy)
 |–1 (full rewrite)
 |0 (partial)
+|–1 (full rewrite, all user configs break)
+|–1 (full rewrite, all user configs break)
+|–1 (full rewrite, all user configs break)
 
 |**Total**
-|**+5**
+|**+6**
+|**0**
 |**–1**
-|**–3**
+|**–3 (+?)**
+|**–5 (+?)**
+|**0 (+?)**
 |===
 
+The `?` cells need team judgment. They cannot change the outcome: even with `+1` in every `?` cell, Ruby reaches +1, Python –2 and Go –4, all below Groovy's +6.
+
+* **Why not Python, Go or Ruby**:
+** **Python** wins on contributor pool and no-compile scripting. It loses on the core: it must call Asciidoctor and PlantUML as external processes and needs a new config format, which breaks every existing `docToolchainConfig.groovy`.
+** **Go** wins on startup time and single-binary distribution. That advantage disappears because Asciidoctor still needs Ruby or the JVM next to the binary. Go also needs a compile step, which conflicts with project-local tasks and monkey-patching (ADR-16).
+** **Ruby** is the strongest alternative: it runs Asciidoctor natively and drops the JRuby start-up cost. It still needs the JVM for PlantUML and Apache POI, so it trades one runtime for two. Groovy keeps everything in one JVM process.
 * **Quality Tradeoffs**:
 ** Supports **QS-1 (Extensibility)**: Contributors need only one language to extend the system.
 ** Supports **QS-2 (Portability)**: Groovy runs on the JVM, same bytecode on all platforms.
 ** Supports **QS-11 (Script-first)**: Groovy scripts run without compilation.
 ** Compromises **QS-2 (Portability)** partially: VBScript exceptions limit some features to Windows.
+** Compromises **QS-9 (Fast startup)** and **QS-6 (Ease of adoption)**: JVM plus embedded JRuby costs start-up time and download size (see ADR-6, revised). No candidate avoids this, because Asciidoctor needs Ruby or the JVM either way.
+* **Consequences**: Dynamic typing defers some errors to runtime. Mitigation: CodeNarc in CI (ADR-11) and, where useful, `@TypeChecked`/`@CompileStatic` on shared classes in `scripts/lib/`. Revisit this decision if a feature-complete AsciiDoc processor appears outside Ruby and the JVM, or if docToolchain drops PlantUML and Apache POI from its core.
 
 // Derived from v3 source ADR: src/docs/050_ADRs/ADR-1-Scripting-Languages.adoc. This v4 ADR lives in src/docs/arc42/adrs/.
