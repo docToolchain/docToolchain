@@ -614,6 +614,14 @@ This chapter separates <strong>Risks</strong> (uncertain future events) from <st
 <td class="tableblock halign-left valign-top"><p class="tableblock">Implement ADR-9 (<code>diagramServer</code> switch + QS-16 warning); until then, document the local-default behaviour. Closes T-004.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">R-009</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Wrapper drift between Bash and PowerShell.</strong> The bootstrap (environment detection, Java and docToolchain installation, JVM or container start) exists twice, in <code>dtcw</code> and <code>dtcw.ps1</code> (ADR-19). Fixes land in one and miss the other, as with the Apple silicon and <code>mainConfigFile</code> fixes (QS-2, QS-3).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Medium</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Medium</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MEDIUM</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keep the wrappers thin — logic that can run in the JVM goes to the Groovy launcher (ADR-18); run the bats (<code>dtcw-tests.yaml</code>) and Pester (<code>dtcw.ps1-tests.yaml</code>) suites on every wrapper change. QS-2, QS-3.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">R-005</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Release-time dependency resolution.</strong> AsciiDoctor is embedded (ADR-6, revised); <strong>177 JARs (~126 MB)</strong> ship in <code>lib/</code> (ADR-7). The release process must resolve transitive dependencies and a tampered/vulnerable JAR (T-006) would reach every user (QS-4).</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Low</p></td>

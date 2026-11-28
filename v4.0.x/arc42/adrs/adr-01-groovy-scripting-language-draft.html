@@ -532,10 +532,24 @@ searching issues...
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Status</strong>: Accepted (inferred) — carried forward from v3, rationale reconstructed from the codebase</p>
+<p><strong>Status</strong>: Accepted (inferred) — carried forward from v3, rationale reconstructed from the codebase. Alternatives extended in v4 with Python, Go and Ruby; the decision stands.</p>
 </li>
 <li>
-<p><strong>Context</strong>: docToolchain uses scripts in multiple languages. The team needed a consistent primary language for maintainability.</p>
+<p><strong>Context</strong>: docToolchain uses scripts in multiple languages. The team needed a consistent primary language for maintainability. With Gradle removed (ADR-3), v4 is a natural point to ask whether a rewrite in another language pays off.
+Two facts constrain the choice more than any language feature:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Asciidoctor itself is Ruby.</strong> The only complete implementations are Asciidoctor (Ruby) and AsciidoctorJ (Ruby on JRuby). Python and Go have no feature-complete AsciiDoc processor; <code>asciidoc-py</code> is the legacy predecessor and <code>libasciidoc</code> covers a subset. Asciidoctor PDF and Asciidoctor Diagram are Ruby as well.</p>
+</li>
+<li>
+<p><strong>The other core libraries are Java.</strong> PlantUML, Apache POI (Excel/PowerPoint) and jsoup run on the JVM. A non-JVM language reaches them only through a subprocess or a bridge.</p>
+</li>
+<li>
+<p><strong>Consequence:</strong> every candidate ships the Ruby runtime, the JVM, or both. A Go single binary or a lean Python install does not remove that runtime; it adds another one.</p>
+</li>
+</ul>
+</div>
 </li>
 <li>
 <p><strong>Decision</strong>: Use Groovy for all scripting tasks. Exception: Visual Basic for Windows COM automation (Enterprise Architect, PowerPoint export) where no Java library exists.</p>
@@ -548,9 +562,12 @@ searching issues...
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
 </colgroup>
 <thead>
 <tr>
@@ -558,6 +575,9 @@ searching issues...
 <th class="tableblock halign-left valign-top">Groovy</th>
 <th class="tableblock halign-left valign-top">Kotlin (script)</th>
 <th class="tableblock halign-left valign-top">Plain Java</th>
+<th class="tableblock halign-left valign-top">Python</th>
+<th class="tableblock halign-left valign-top">Go</th>
+<th class="tableblock halign-left valign-top">Ruby</th>
 </tr>
 </thead>
 <tbody>
@@ -566,41 +586,112 @@ searching issues...
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (runs as script)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0 (kotlinc startup is slow)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (requires compile)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (interpreted)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (requires compile)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (interpreted)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Java interop / ecosystem reuse</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Asciidoctor access (in-process)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (AsciidoctorJ)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (AsciidoctorJ)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (AsciidoctorJ)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (subprocess to Ruby or JVM)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (subprocess to Ruby or JVM)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (native Asciidoctor)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Java interop / ecosystem reuse (PlantUML, POI, jsoup)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (seamless)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (seamless)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (native)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (subprocess or JPype bridge)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (subprocess only)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (CRuby has no JVM access; JRuby brings back the JVM)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Contributor friendliness (QS-1)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (forgiving, dynamic)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0 (stricter, less known here)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (verbose, ceremony)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">? (largest general pool, but new to this community)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">? (simple language, but static and verbose for scripting)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">? (Asciidoctor community knows it, small pool otherwise)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Config DSL (<code>ConfigSlurper</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (built-in)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (no equivalent)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (none)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (needs a parser for Groovy configs)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (needs a parser for Groovy configs)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 (internal DSLs possible, no drop-in)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Existing codebase fit</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (already Groovy)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (full rewrite)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0 (partial)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (full rewrite, all user configs break)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (full rewrite, all user configs break)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (full rewrite, all user configs break)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Total</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>+5</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>+6</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>0</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–1</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–3</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–3 (+?)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–5 (+?)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>0 (+?)</strong></p></td>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The <code>?</code> cells need team judgment. They cannot change the outcome: even with <code>+1</code> in every <code>?</code> cell, Ruby reaches +1, Python –2 and Go –4, all below Groovy&#8217;s +6.</p>
+</div>
 <div class="ulist">
 <ul>
+<li>
+<p><strong>Why not Python, Go or Ruby</strong>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Python</strong> wins on contributor pool and no-compile scripting. It loses on the core: it must call Asciidoctor and PlantUML as external processes and needs a new config format, which breaks every existing <code>docToolchainConfig.groovy</code>.</p>
+</li>
+<li>
+<p><strong>Go</strong> wins on startup time and single-binary distribution. That advantage disappears because Asciidoctor still needs Ruby or the JVM next to the binary. Go also needs a compile step, which conflicts with project-local tasks and monkey-patching (ADR-16).</p>
+</li>
+<li>
+<p><strong>Ruby</strong> is the strongest alternative: it runs Asciidoctor natively and drops the JRuby start-up cost. It still needs the JVM for PlantUML and Apache POI, so it trades one runtime for two. Groovy keeps everything in one JVM process.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Go without PlantUML and POI</strong>: Two of the three JVM dependencies could disappear. PlantUML can render through a Kroki server (ADR-9), and Apache POI serves only the Excel exports that ADR-5 no longer treats as strategic. Asciidoctor remains, and it is the hard part:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>No Go Asciidoctor exists.</strong> A port must reproduce Asciidoctor&#8217;s behaviour down to its edge cases, because the AsciiDoc specification (Eclipse AsciiDoc WG) is not finished. <code>libasciidoc</code> has pursued this for years and still covers a subset.</p>
+</li>
+<li>
+<p><strong>PDF has no Go counterpart.</strong> Asciidoctor PDF is Ruby (Prawn). A Go stack would produce PDF another way, for example HTML plus a headless browser — a different tool with different themes.</p>
+</li>
+<li>
+<p><strong>User extensions break.</strong> Asciidoctor extensions written in Groovy or Ruby (<code>scripts/asciidoctorExtensions.groovy</code>) have no place in a Go binary.</p>
+</li>
+<li>
+<p><strong>Kroki moves the JVM, it does not remove it.</strong> ADR-9&#8217;s default is a local Kroki container, which requires Docker; the public <code>kroki.io</code> conflicts with quality goal #1 (no implicit cloud processing). ADR-9 is not yet implemented (R-007).</p>
+</li>
+<li>
+<p><strong>Asciidoctor.js in an embedded JavaScript engine</strong> (for example <code>goja</code>) is the one unverified path to a Go binary that renders real Asciidoctor HTML. Rendering fidelity, performance and PDF output are open. The team chose not to spike it now.</p>
+<div class="paragraph">
+<p>Where Go fits — a single cross-platform binary with no runtime of its own — is the wrapper, not the core. ADR-19 evaluates that option.</p>
+</div>
+</li>
+</ul>
+</div>
+</li>
 <li>
 <p><strong>Quality Tradeoffs</strong>:</p>
 <div class="ulist">
@@ -617,8 +708,14 @@ searching issues...
 <li>
 <p>Compromises <strong>QS-2 (Portability)</strong> partially: VBScript exceptions limit some features to Windows.</p>
 </li>
+<li>
+<p>Compromises <strong>QS-9 (Fast startup)</strong> and <strong>QS-6 (Ease of adoption)</strong>: JVM plus embedded JRuby costs start-up time and download size (see ADR-6, revised). No candidate avoids this, because Asciidoctor needs Ruby or the JVM either way.</p>
+</li>
 </ul>
 </div>
+</li>
+<li>
+<p><strong>Consequences</strong>: Dynamic typing defers some errors to runtime. Mitigation: CodeNarc in CI (ADR-11) and, where useful, <code>@TypeChecked</code>/<code>@CompileStatic</code> on shared classes in <code>scripts/lib/</code>. Revisit this decision if a feature-complete AsciiDoc processor with PDF output appears outside Ruby and the JVM (or Asciidoctor.js proves viable in an embedded engine), <strong>and</strong> docToolchain drops PlantUML and Apache POI from its core. One of the two alone is not enough.</p>
 </li>
 </ul>
 </div>

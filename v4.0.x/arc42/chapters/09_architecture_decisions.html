@@ -516,6 +516,7 @@ searching issues...
 <li><a href="#_adr_16_project_local_tasks_custom_tasks_and_monkey_patching_via_a_project_scripts_directory">ADR-16: Project-Local Tasks — Custom Tasks and Monkey-Patching via a Project <code>scripts/</code> Directory</a></li>
 <li><a href="#_adr_17_dtc_scriptshome_resolve_lib_helpers_and_resources_from_the_installation_not_the_script_location">ADR-17: <code>dtc.scriptsHome</code> — Resolve <code>lib/</code> Helpers and Resources from the Installation, Not the Script Location</a></li>
 <li><a href="#_adr_18_v4_task_dispatch_moves_into_a_groovy_launcher_bash_wrapper_reduced_to_jvm_bootstrap">ADR-18: v4 Task Dispatch Moves into a Groovy Launcher — Bash Wrapper Reduced to JVM Bootstrap</a></li>
+<li><a href="#_adr_19_keep_dtcw_as_bash_and_powershell_scripts_no_go_binary">ADR-19: Keep <code>dtcw</code> as Bash and PowerShell Scripts — No Go Binary</a></li>
 <li><a href="#_adr_tbd_1_confluence_api_version_strategy">ADR-TBD-1: Confluence API Version Strategy</a></li>
 <li><a href="#_adr_tbd_2_jira_cloud_vs_server_client_architecture">ADR-TBD-2: Jira Cloud vs. Server Client Architecture</a></li>
 </ul>
@@ -667,6 +668,11 @@ Statuses follow Nygard values (Proposed / Accepted / Superseded / Deprecated). <
 <td class="tableblock halign-left valign-top"><p class="tableblock">Accepted (for v4)</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-19</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keep <code>dtcw</code> as Bash and PowerShell Scripts — No Go Binary</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Proposed</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ADR-TBD-1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Confluence API Version Strategy</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Proposed</p></td>
@@ -683,10 +689,24 @@ Statuses follow Nygard values (Proposed / Accepted / Superseded / Deprecated). <
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Status</strong>: Accepted (inferred) — carried forward from v3, rationale reconstructed from the codebase</p>
+<p><strong>Status</strong>: Accepted (inferred) — carried forward from v3, rationale reconstructed from the codebase. Alternatives extended in v4 with Python, Go and Ruby; the decision stands.</p>
 </li>
 <li>
-<p><strong>Context</strong>: docToolchain uses scripts in multiple languages. The team needed a consistent primary language for maintainability.</p>
+<p><strong>Context</strong>: docToolchain uses scripts in multiple languages. The team needed a consistent primary language for maintainability. With Gradle removed (ADR-3), v4 is a natural point to ask whether a rewrite in another language pays off.
+Two facts constrain the choice more than any language feature:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Asciidoctor itself is Ruby.</strong> The only complete implementations are Asciidoctor (Ruby) and AsciidoctorJ (Ruby on JRuby). Python and Go have no feature-complete AsciiDoc processor; <code>asciidoc-py</code> is the legacy predecessor and <code>libasciidoc</code> covers a subset. Asciidoctor PDF and Asciidoctor Diagram are Ruby as well.</p>
+</li>
+<li>
+<p><strong>The other core libraries are Java.</strong> PlantUML, Apache POI (Excel/PowerPoint) and jsoup run on the JVM. A non-JVM language reaches them only through a subprocess or a bridge.</p>
+</li>
+<li>
+<p><strong>Consequence:</strong> every candidate ships the Ruby runtime, the JVM, or both. A Go single binary or a lean Python install does not remove that runtime; it adds another one.</p>
+</li>
+</ul>
+</div>
 </li>
 <li>
 <p><strong>Decision</strong>: Use Groovy for all scripting tasks. Exception: Visual Basic for Windows COM automation (Enterprise Architect, PowerPoint export) where no Java library exists.</p>
@@ -699,9 +719,12 @@ Statuses follow Nygard values (Proposed / Accepted / Superseded / Deprecated). <
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
 </colgroup>
 <thead>
 <tr>
@@ -709,6 +732,9 @@ Statuses follow Nygard values (Proposed / Accepted / Superseded / Deprecated). <
 <th class="tableblock halign-left valign-top">Groovy</th>
 <th class="tableblock halign-left valign-top">Kotlin (script)</th>
 <th class="tableblock halign-left valign-top">Plain Java</th>
+<th class="tableblock halign-left valign-top">Python</th>
+<th class="tableblock halign-left valign-top">Go</th>
+<th class="tableblock halign-left valign-top">Ruby</th>
 </tr>
 </thead>
 <tbody>
@@ -717,41 +743,112 @@ Statuses follow Nygard values (Proposed / Accepted / Superseded / Deprecated). <
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (runs as script)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0 (kotlinc startup is slow)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (requires compile)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (interpreted)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (requires compile)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (interpreted)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Java interop / ecosystem reuse</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Asciidoctor access (in-process)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (AsciidoctorJ)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (AsciidoctorJ)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (AsciidoctorJ)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (subprocess to Ruby or JVM)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (subprocess to Ruby or JVM)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (native Asciidoctor)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Java interop / ecosystem reuse (PlantUML, POI, jsoup)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (seamless)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (seamless)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (native)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (subprocess or JPype bridge)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (subprocess only)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (CRuby has no JVM access; JRuby brings back the JVM)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Contributor friendliness (QS-1)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (forgiving, dynamic)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0 (stricter, less known here)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (verbose, ceremony)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">? (largest general pool, but new to this community)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">? (simple language, but static and verbose for scripting)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">? (Asciidoctor community knows it, small pool otherwise)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Config DSL (<code>ConfigSlurper</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (built-in)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (no equivalent)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (none)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (needs a parser for Groovy configs)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (needs a parser for Groovy configs)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 (internal DSLs possible, no drop-in)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Existing codebase fit</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+1 (already Groovy)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">–1 (full rewrite)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0 (partial)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (full rewrite, all user configs break)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (full rewrite, all user configs break)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (full rewrite, all user configs break)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Total</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>+5</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>+6</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>0</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–1</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–3</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–3 (+?)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–5 (+?)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>0 (+?)</strong></p></td>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The <code>?</code> cells need team judgment. They cannot change the outcome: even with <code>+1</code> in every <code>?</code> cell, Ruby reaches +1, Python –2 and Go –4, all below Groovy&#8217;s +6.</p>
+</div>
 <div class="ulist">
 <ul>
+<li>
+<p><strong>Why not Python, Go or Ruby</strong>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Python</strong> wins on contributor pool and no-compile scripting. It loses on the core: it must call Asciidoctor and PlantUML as external processes and needs a new config format, which breaks every existing <code>docToolchainConfig.groovy</code>.</p>
+</li>
+<li>
+<p><strong>Go</strong> wins on startup time and single-binary distribution. That advantage disappears because Asciidoctor still needs Ruby or the JVM next to the binary. Go also needs a compile step, which conflicts with project-local tasks and monkey-patching (ADR-16).</p>
+</li>
+<li>
+<p><strong>Ruby</strong> is the strongest alternative: it runs Asciidoctor natively and drops the JRuby start-up cost. It still needs the JVM for PlantUML and Apache POI, so it trades one runtime for two. Groovy keeps everything in one JVM process.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Go without PlantUML and POI</strong>: Two of the three JVM dependencies could disappear. PlantUML can render through a Kroki server (ADR-9), and Apache POI serves only the Excel exports that ADR-5 no longer treats as strategic. Asciidoctor remains, and it is the hard part:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>No Go Asciidoctor exists.</strong> A port must reproduce Asciidoctor&#8217;s behaviour down to its edge cases, because the AsciiDoc specification (Eclipse AsciiDoc WG) is not finished. <code>libasciidoc</code> has pursued this for years and still covers a subset.</p>
+</li>
+<li>
+<p><strong>PDF has no Go counterpart.</strong> Asciidoctor PDF is Ruby (Prawn). A Go stack would produce PDF another way, for example HTML plus a headless browser — a different tool with different themes.</p>
+</li>
+<li>
+<p><strong>User extensions break.</strong> Asciidoctor extensions written in Groovy or Ruby (<code>scripts/asciidoctorExtensions.groovy</code>) have no place in a Go binary.</p>
+</li>
+<li>
+<p><strong>Kroki moves the JVM, it does not remove it.</strong> ADR-9&#8217;s default is a local Kroki container, which requires Docker; the public <code>kroki.io</code> conflicts with quality goal #1 (no implicit cloud processing). ADR-9 is not yet implemented (R-007).</p>
+</li>
+<li>
+<p><strong>Asciidoctor.js in an embedded JavaScript engine</strong> (for example <code>goja</code>) is the one unverified path to a Go binary that renders real Asciidoctor HTML. Rendering fidelity, performance and PDF output are open. The team chose not to spike it now.</p>
+<div class="paragraph">
+<p>Where Go fits — a single cross-platform binary with no runtime of its own — is the wrapper, not the core. ADR-19 evaluates that option.</p>
+</div>
+</li>
+</ul>
+</div>
+</li>
 <li>
 <p><strong>Quality Tradeoffs</strong>:</p>
 <div class="ulist">
@@ -768,8 +865,14 @@ Statuses follow Nygard values (Proposed / Accepted / Superseded / Deprecated). <
 <li>
 <p>Compromises <strong>QS-2 (Portability)</strong> partially: VBScript exceptions limit some features to Windows.</p>
 </li>
+<li>
+<p>Compromises <strong>QS-9 (Fast startup)</strong> and <strong>QS-6 (Ease of adoption)</strong>: JVM plus embedded JRuby costs start-up time and download size (see ADR-6, revised). No candidate avoids this, because Asciidoctor needs Ruby or the JVM either way.</p>
+</li>
 </ul>
 </div>
+</li>
+<li>
+<p><strong>Consequences</strong>: Dynamic typing defers some errors to runtime. Mitigation: CodeNarc in CI (ADR-11) and, where useful, <code>@TypeChecked</code>/<code>@CompileStatic</code> on shared classes in <code>scripts/lib/</code>. Revisit this decision if a feature-complete AsciiDoc processor with PDF output appears outside Ruby and the JVM (or Asciidoctor.js proves viable in an embedded engine), <strong>and</strong> docToolchain drops PlantUML and Apache POI from its core. One of the two alone is not enough.</p>
 </li>
 </ul>
 </div>
@@ -2777,6 +2880,113 @@ diagramServer = 'https://gitlab.company.com/kroki/'</code></pre>
 </li>
 <li>
 <p><strong>Consequences</strong>: The v4 dispatch in <code>dtcw</code> (the ADR-16 resolution, listing, and notes) has moved into <code>scripts/Launcher.groovy</code>, with the pure logic in <code>scripts/lib/TaskLauncher.groovy</code> (IOSP: Operation vs Integration) and unit tests in <code>scripts/lib/TaskLauncherTest.groovy</code>. The Bash wrapper now only validates the task-name format, enforces the docker relative-path constraint, and invokes <code>groovy.ui.GroovyMain &#8230;&#8203;/Launcher.groovy &lt;task&gt; &lt;args&gt;</code>. The launcher runs the resolved task script in the same JVM via <code>GroovyShell</code>; <code>dtc.scriptsHome</code> (ADR-17) lets that script load its <code>lib/</code> helpers regardless of where it lives. ADR-16&#8217;s user-visible behaviour is preserved; the bats suite now asserts the wrapper <strong>delegates</strong> (java is mocked there), while discovery/resolution/listing are covered by <code>TaskLauncherTest</code>. This decision <strong>does not change</strong> ADR-13 (thin <code>dtcw4</code> → installed wrapper) or ADR-17 (<code>dtc.scriptsHome</code>), which already live in Groovy. A consequence is that <code>dtcw tasks</code> and unknown-task errors now start the JVM (no separate process — the launcher runs in the JVM started for the task); acceptable since QS-9 targets task runs, not listing. Wiring <code>dtcw.ps1</code>/<code>dtcw.bat</code> to the same launcher — closing the <strong>"No v4 Windows wrapper path"</strong> debt in <a href="#section-technical-risks">[section-technical-risks]</a> — is the remaining follow-up.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_adr_19_keep_dtcw_as_bash_and_powershell_scripts_no_go_binary">ADR-19: Keep <code>dtcw</code> as Bash and PowerShell Scripts — No Go Binary</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Status</strong>: Proposed</p>
+</li>
+<li>
+<p><strong>Context</strong>: ADR-1 keeps Groovy for the core but leaves one place where Go looks attractive: the wrapper. <code>dtcw</code> (Bash, ~810 lines) and <code>dtcw.ps1</code> (PowerShell, ~630 lines) implement the same bootstrap twice; <code>dtcw.bat</code> is a 9-line launcher for the PowerShell code. The two have drifted before (Apple silicon fixes, <code>mainConfigFile</code> in <code>dtcw.ps1</code>), and the v4 path still exists only in Bash (technical debt <strong>"No v4 Windows wrapper path"</strong> in <a href="#section-technical-risks">[section-technical-risks]</a>). A single Go binary would give one cross-compiled implementation for all platforms.</p>
+<div class="paragraph">
+<p>Three facts frame the choice:
+<strong> </strong>ADR-18 already moved the logic that benefits most from one language.<strong> Task discovery, resolution and dispatch run in the Groovy launcher. What remains in the wrappers is what must run <strong>before</strong> a JVM exists: detect the environment (local, docker, sdk), install Java, install docToolchain, start the JVM or the container.
+</strong> <strong>A Go binary cannot live in the user&#8217;s repository.</strong> QS-18 allows exactly <code>dtcw</code> and <code>docToolchainConfig.groovy</code> in the project. A binary is per OS and architecture, so a Go wrapper still needs small <code>dtcw</code>/<code>dtcw.ps1</code> shims that download the right binary, verify it and run it. Bash and PowerShell do not go away.
+<strong> </strong>A JVM-based wrapper is no option.** The wrapper&#8217;s first job is to install Java; it cannot depend on Java.</p>
+</div>
+</li>
+<li>
+<p><strong>Decision</strong>: Keep the wrapper as Bash (<code>dtcw</code>) and PowerShell (<code>dtcw.ps1</code>, launched by <code>dtcw.bat</code>). Keep both thin: everything that can run inside the JVM belongs in the Groovy launcher (ADR-18). Close the Windows gap by adding the v4 path to <code>dtcw.ps1</code>, which reduces to <strong>find or install Java, build the classpath, call the launcher</strong>.</p>
+</li>
+<li>
+<p><strong>Alternatives considered</strong>:</p>
+</li>
+</ul>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Criterion</th>
+<th class="tableblock halign-left valign-top">A: Bash + PowerShell, thin (chosen)</th>
+<th class="tableblock halign-left valign-top">B: Go binary + download shims</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Single source of wrapper logic (QS-2, QS-10)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (bootstrap exists twice)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (one cross-compiled implementation)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Testability</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (bats and Pester integration tests only)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (<code>go test</code> unit tests)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fresh-workstation bootstrap (QS-3)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (script runs directly)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 (shim must first download the binary; one more step that can fail)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Auditability in the user repo, supply chain (QS-18, T-001)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (committed script, reviewable in a PR)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (opaque binary fetched at runtime; needs checksum or signature verification)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OS trust friction (macOS Gatekeeper, Windows SmartScreen, antivirus heuristics)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (no new executable format)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">? (unsigned: –1; signed and notarised: 0 — depends on the signing decision)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Languages a contributor needs (ADR-1, QS-1)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 (Bash + PowerShell, as today)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (Go in addition to Groovy, and the shims stay Bash + PowerShell)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Release effort</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (no build step)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (cross-compile ≥ 6 targets, checksums, signing, notarisation)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Total</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>+2</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–1 (+?)</strong></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <code>?</code> cell needs a team decision on code signing. Even at its best value (0), B scores –1, below A&#8217;s +2.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Quality Tradeoffs</strong>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Supports <strong>QS-3 (Ease of adoption)</strong> and <strong>QS-18 (Minimal repo footprint)</strong>: one readable script in the repository, no download before the first step.</p>
+</li>
+<li>
+<p>Supports <strong>QS-1 (Extensibility)</strong>: no third language besides Groovy and the shells that already exist.</p>
+</li>
+<li>
+<p>Compromises <strong>QS-2 / QS-10 (Cross-platform)</strong>: the bootstrap stays duplicated in Bash and PowerShell. ADR-18 limits the duplicated part to bootstrap only.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Consequences</strong>: The wrappers must stay thin; new logic goes into the Groovy launcher unless it must run before the JVM. The duplicated bootstrap can drift between Bash and PowerShell — tracked as <strong>R-009 (wrapper drift)</strong> in <a href="#section-technical-risks">[section-technical-risks]</a>, mitigated by the bats (<code>dtcw-tests.yaml</code>) and Pester (<code>dtcw.ps1-tests.yaml</code>) suites. Porting the v4 path to <code>dtcw.ps1</code> retires the <strong>"No v4 Windows wrapper path"</strong> debt. Revisit this decision if the bootstrap grows again beyond <strong>install Java, install docToolchain, start JVM or container</strong>, or if the project sets up code signing and notarisation for other reasons — that removes B&#8217;s largest costs.</p>
 </li>
 </ul>
 </div>
