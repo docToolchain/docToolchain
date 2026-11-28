@@ -48,8 +48,9 @@ jobs:
           build-mode: none
         - language: python
           build-mode: none
-        - language: java-kotlin
-          build-mode: none
+        # No java-kotlin entry: v4 has no Java/Kotlin sources (ADR-3, ADR-12), so the
+        # extractor fails with "could not process any code". CodeQL has no Groovy
+        # support; Groovy is covered by CodeNarc (codenarc.yml) and SonarCloud.
         # CodeQL supports the following values keywords for 'language': 'c-cpp', 'csharp', 'go', 'java-kotlin', 'javascript-typescript', 'python', 'ruby', 'swift'
         # Use `c-cpp` to analyze code written in C, C++ or both
         # Use 'java-kotlin' to analyze code written in Java, Kotlin or both

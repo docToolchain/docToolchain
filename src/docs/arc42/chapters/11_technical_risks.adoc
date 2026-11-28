@@ -66,6 +66,13 @@ Probability and Impact are rated Low / Medium / High. Priority is derived from t
 |MEDIUM
 |Implement ADR-9 (`diagramServer` switch + QS-16 warning); until then, document the local-default behaviour. Closes T-004.
 
+|R-009
+|*Wrapper drift between Bash and PowerShell.* The bootstrap (environment detection, Java and docToolchain installation, JVM or container start) exists twice, in `dtcw` and `dtcw.ps1` (ADR-19). Fixes land in one and miss the other, as with the Apple silicon and `mainConfigFile` fixes (QS-2, QS-3).
+|Medium
+|Medium
+|MEDIUM
+|Keep the wrappers thin — logic that can run in the JVM goes to the Groovy launcher (ADR-18); run the bats (`dtcw-tests.yaml`) and Pester (`dtcw.ps1-tests.yaml`) suites on every wrapper change. QS-2, QS-3.
+
 |R-005
 |*Release-time dependency resolution.* AsciiDoctor is embedded (ADR-6, revised); **177 JARs (~126 MB)** ship in `lib/` (ADR-7). The release process must resolve transitive dependencies and a tampered/vulnerable JAR (T-006) would reach every user (QS-4).
 |Low
