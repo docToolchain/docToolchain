@@ -1,0 +1,57 @@
+=== ADR-19: Keep `dtcw` as Bash and PowerShell Scripts — No Go Binary
+
+* **Status**: Proposed
+* **Context**: ADR-1 keeps Groovy for the core but leaves one place where Go looks attractive: the wrapper. `dtcw` (Bash, ~810 lines) and `dtcw.ps1` (PowerShell, ~630 lines) implement the same bootstrap twice; `dtcw.bat` is a 9-line launcher for the PowerShell code. The two have drifted before (Apple silicon fixes, `mainConfigFile` in `dtcw.ps1`), and the v4 path still exists only in Bash (technical debt *"No v4 Windows wrapper path"* in <<section-technical-risks>>). A single Go binary would give one cross-compiled implementation for all platforms.
++
+Three facts frame the choice:
+** **ADR-18 already moved the logic that benefits most from one language.** Task discovery, resolution and dispatch run in the Groovy launcher. What remains in the wrappers is what must run *before* a JVM exists: detect the environment (local, docker, sdk), install Java, install docToolchain, start the JVM or the container.
+** **A Go binary cannot live in the user's repository.** QS-18 allows exactly `dtcw` and `docToolchainConfig.groovy` in the project. A binary is per OS and architecture, so a Go wrapper still needs small `dtcw`/`dtcw.ps1` shims that download the right binary, verify it and run it. Bash and PowerShell do not go away.
+** **A JVM-based wrapper is no option.** The wrapper's first job is to install Java; it cannot depend on Java.
+
+* **Decision**: Keep the wrapper as Bash (`dtcw`) and PowerShell (`dtcw.ps1`, launched by `dtcw.bat`). Keep both thin: everything that can run inside the JVM belongs in the Groovy launcher (ADR-18). Close the Windows gap by adding the v4 path to `dtcw.ps1`, which reduces to *find or install Java, build the classpath, call the launcher*.
+* **Alternatives considered**:
+
+[cols="3,1,1", options="header"]
+|===
+|Criterion |A: Bash + PowerShell, thin (chosen) |B: Go binary + download shims
+
+|Single source of wrapper logic (QS-2, QS-10)
+|–1 (bootstrap exists twice)
+|+1 (one cross-compiled implementation)
+
+|Testability
+|–1 (bats and Pester integration tests only)
+|+1 (`go test` unit tests)
+
+|Fresh-workstation bootstrap (QS-3)
+|+1 (script runs directly)
+|0 (shim must first download the binary; one more step that can fail)
+
+|Auditability in the user repo, supply chain (QS-18, T-001)
+|+1 (committed script, reviewable in a PR)
+|–1 (opaque binary fetched at runtime; needs checksum or signature verification)
+
+|OS trust friction (macOS Gatekeeper, Windows SmartScreen, antivirus heuristics)
+|+1 (no new executable format)
+|? (unsigned: –1; signed and notarised: 0 — depends on the signing decision)
+
+|Languages a contributor needs (ADR-1, QS-1)
+|0 (Bash + PowerShell, as today)
+|–1 (Go in addition to Groovy, and the shims stay Bash + PowerShell)
+
+|Release effort
+|+1 (no build step)
+|–1 (cross-compile ≥ 6 targets, checksums, signing, notarisation)
+
+|**Total**
+|**+2**
+|**–1 (+?)**
+|===
+
+The `?` cell needs a team decision on code signing. Even at its best value (0), B scores –1, below A's +2.
+
+* **Quality Tradeoffs**:
+** Supports **QS-3 (Ease of adoption)** and **QS-18 (Minimal repo footprint)**: one readable script in the repository, no download before the first step.
+** Supports **QS-1 (Extensibility)**: no third language besides Groovy and the shells that already exist.
+** Compromises **QS-2 / QS-10 (Cross-platform)**: the bootstrap stays duplicated in Bash and PowerShell. ADR-18 limits the duplicated part to bootstrap only.
+* **Consequences**: The wrappers must stay thin; new logic goes into the Groovy launcher unless it must run before the JVM. The duplicated bootstrap can drift between Bash and PowerShell — tracked as *R-009 (wrapper drift)* in <<section-technical-risks>>, mitigated by the bats (`dtcw-tests.yaml`) and Pester (`dtcw.ps1-tests.yaml`) suites. Porting the v4 path to `dtcw.ps1` retires the *"No v4 Windows wrapper path"* debt. Revisit this decision if the bootstrap grows again beyond *install Java, install docToolchain, start JVM or container*, or if the project sets up code signing and notarisation for other reasons — that removes B's largest costs.
