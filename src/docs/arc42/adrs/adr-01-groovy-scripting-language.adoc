@@ -76,12 +76,20 @@ The `?` cells need team judgment. They cannot change the outcome: even with `+1`
 ** **Python** wins on contributor pool and no-compile scripting. It loses on the core: it must call Asciidoctor and PlantUML as external processes and needs a new config format, which breaks every existing `docToolchainConfig.groovy`.
 ** **Go** wins on startup time and single-binary distribution. That advantage disappears because Asciidoctor still needs Ruby or the JVM next to the binary. Go also needs a compile step, which conflicts with project-local tasks and monkey-patching (ADR-16).
 ** **Ruby** is the strongest alternative: it runs Asciidoctor natively and drops the JRuby start-up cost. It still needs the JVM for PlantUML and Apache POI, so it trades one runtime for two. Groovy keeps everything in one JVM process.
+* **Go without PlantUML and POI**: Two of the three JVM dependencies could disappear. PlantUML can render through a Kroki server (ADR-9), and Apache POI serves only the Excel exports that ADR-5 no longer treats as strategic. Asciidoctor remains, and it is the hard part:
+** **No Go Asciidoctor exists.** A port must reproduce Asciidoctor's behaviour down to its edge cases, because the AsciiDoc specification (Eclipse AsciiDoc WG) is not finished. `libasciidoc` has pursued this for years and still covers a subset.
+** **PDF has no Go counterpart.** Asciidoctor PDF is Ruby (Prawn). A Go stack would produce PDF another way, for example HTML plus a headless browser — a different tool with different themes.
+** **User extensions break.** Asciidoctor extensions written in Groovy or Ruby (`scripts/asciidoctorExtensions.groovy`) have no place in a Go binary.
+** **Kroki moves the JVM, it does not remove it.** ADR-9's default is a local Kroki container, which requires Docker; the public `kroki.io` conflicts with quality goal #1 (no implicit cloud processing). ADR-9 is not yet implemented (R-007).
+** **Asciidoctor.js in an embedded JavaScript engine** (for example `goja`) is the one unverified path to a Go binary that renders real Asciidoctor HTML. Rendering fidelity, performance and PDF output are open. The team chose not to spike it now.
++
+Where Go fits — a single cross-platform binary with no runtime of its own — is the wrapper, not the core. ADR-19 evaluates that option.
 * **Quality Tradeoffs**:
 ** Supports **QS-1 (Extensibility)**: Contributors need only one language to extend the system.
 ** Supports **QS-2 (Portability)**: Groovy runs on the JVM, same bytecode on all platforms.
 ** Supports **QS-11 (Script-first)**: Groovy scripts run without compilation.
 ** Compromises **QS-2 (Portability)** partially: VBScript exceptions limit some features to Windows.
 ** Compromises **QS-9 (Fast startup)** and **QS-6 (Ease of adoption)**: JVM plus embedded JRuby costs start-up time and download size (see ADR-6, revised). No candidate avoids this, because Asciidoctor needs Ruby or the JVM either way.
-* **Consequences**: Dynamic typing defers some errors to runtime. Mitigation: CodeNarc in CI (ADR-11) and, where useful, `@TypeChecked`/`@CompileStatic` on shared classes in `scripts/lib/`. Revisit this decision if a feature-complete AsciiDoc processor appears outside Ruby and the JVM, or if docToolchain drops PlantUML and Apache POI from its core.
+* **Consequences**: Dynamic typing defers some errors to runtime. Mitigation: CodeNarc in CI (ADR-11) and, where useful, `@TypeChecked`/`@CompileStatic` on shared classes in `scripts/lib/`. Revisit this decision if a feature-complete AsciiDoc processor with PDF output appears outside Ruby and the JVM (or Asciidoctor.js proves viable in an embedded engine), **and** docToolchain drops PlantUML and Apache POI from its core. One of the two alone is not enough.
 
 // Derived from v3 source ADR: src/docs/050_ADRs/ADR-1-Scripting-Languages.adoc. This v4 ADR lives in src/docs/arc42/adrs/.
