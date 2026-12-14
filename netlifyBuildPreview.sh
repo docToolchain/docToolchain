@@ -3,7 +3,7 @@ set -x
 
 # create a locally installed version of the current repo
 mkdir -p "$HOME/.doctoolchain/docToolchain-latest"
-cp -r ./* "$HOME/.doctoolchain/docToolchain-latest"
+cp -R ./* "$HOME/.doctoolchain/docToolchain-latest"
 # set 'dev' as version in dtcw
 sed -i 's/VERSION:=[-0-9.a-z]*/VERSION=latest/' dtcw
 # install Java supported by docToolchain

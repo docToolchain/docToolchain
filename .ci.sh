@@ -95,7 +95,7 @@ create_doc () {
       echo ">>> generateSite (v4)"
       ./dtcw4 local generateSite --stacktrace
       [ -d docs ] || mkdir docs
-      cp -r build/microsite/output/. docs/.
+      cp -R build/microsite/output/. docs/.
     fi
   elif [ "${BRANCH}" == "ng" ] || [ "${BRANCH}" == "main-2.x" ] ; then
     if [ "${JDK_VERSION}" == "adopt-17" ] || [ "${JDK_VERSION}" == "openjdk17" ]  ; then
@@ -112,9 +112,9 @@ create_doc () {
       echo ">>> generateSite"
       ./dtcw local generateSite --stacktrace
       [ -d docs ] || mkdir docs
-      cp -r build/microsite/output/. docs/.
+      cp -R build/microsite/output/. docs/.
   #    [ -d  docs/htmlchecks ] || mkdir docs/htmlchecks
-  #    cp -r build/docs/report/htmlchecks/. docs/htmlchecks/.
+  #    cp -R build/docs/report/htmlchecks/. docs/htmlchecks/.
     fi
   else
     echo ">>> exportMarkdown"
