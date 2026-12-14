@@ -1,0 +1,50 @@
+=== ADR-20: Human Review Follows the Risk Tier — No Approval Gate on Every PR
+
+* **Status**: Accepted — Entire setting pending
+* **Context**: Entire Gates runs on every pull request with four gates: *Approvals*, *Checks*, *Findings* and *Up to date*. The Approvals gate fails until someone approves. ADR-10 rates docToolchain Tier 2, and ADR-11 lists *sampling review (~20 %)* as the human-review measure, not review of every PR. On #1734 and #1735 (December 2026) three things showed:
+** **Red without a defect.** Both PRs had 14 green CI checks and one red gate. The maintainer read the red mark as a CI failure. A check that is red while nothing is wrong teaches people to ignore red, which defeats the purpose of checks (PRD, Vision: the receiver can check whether the message is right).
+** **It blocks nothing.** `main-4.x` has no branch protection, so a PR can be merged while the gate is red.
+** **The approval is not a second human.** GitHub does not let the maintainer approve their own PR, so approvals come from `raifdmueller`, the maintainer's AI account. That turns the gate green without any human looking at the change. It is an AI review, which ADR-11 already covers as a separate measure.
+
+* **Decision**: Human review follows the risk tier.
+** For Tier 2, the Entire *Approvals* gate is switched off or set to report only. *Checks*, *Findings* and *Up to date* stay blocking, because they report real defects.
+** Sampling review stays the human measure: the maintainer picks the PRs that get a human review.
+** An approval from an AI account counts as AI code review, never as human review.
+** If a module moves to Tier 3, mandatory review is enforced by GitHub branch protection with required reviews on the target branch. It shows a waiting review as pending, not as a failed check.
+
+* **Alternatives considered**:
+
+[cols="3,1,1,1", options="header"]
+|===
+|Criterion |A: Approval gate on every PR |B: Switch the gate off, keep the others (chosen) |C: Branch protection with required review
+
+|Signal quality: red means a real defect
+|–1
+|+1
+|+1 (waiting shows as pending)
+
+|Fit with Tier 2 sampling review (ADR-10, ADR-11)
+|–1 (enforces Tier 3 by accident)
+|+1
+|–1 (review on every PR)
+
+|Effort for a single maintainer
+|–1 (every PR needs a second account)
+|+1
+|–1 (needs a second person or an admin bypass)
+
+|Real human oversight
+|0 (an AI account satisfies it)
+|0 (sampling only)
+|? (+1 with a second human maintainer, 0 otherwise)
+
+|**Total**
+|**–3**
+|**+3**
+|**–1 / ?**
+|===
+
+* **Consequences**:
+** Every red check on a PR means a real problem again.
+** Nothing enforces the ~20 % sampling quota; it can drop unnoticed. Accepted without a tracked risk: Tier 2 changes break documentation at worst, and Git recovers it (ADR-10, blast radius 1).
+** The Approvals setting lives in Entire, outside this repository. This ADR is the reviewable record of it.
