@@ -24,10 +24,11 @@ Run `./dtcw4 tasks` to list the tasks of your installation, including your proje
 [horizontal]
 Ported:: A v4 task with the same name exists.
 Replaced:: Another v4 mechanism does the job.
-Planned:: A port is tracked in an issue.
+Planned:: A port or replacement is tracked in an issue.
 Under evaluation:: An issue asks whether and how to port it.
 Removed:: The task has no v4 counterpart, for the reason given.
-Open:: Not decided yet. Comments on the linked issue are welcome.
+
+Comments on the linked issues are welcome.
 
 [options="header",cols="3,2,6,1"]
 |===
@@ -45,7 +46,24 @@ Open:: Not decided yet. Comments on the linked issue are welcome.
 
 |`customTask` |Replaced |Project-local tasks: a Groovy script with the `// @task` marker in your project's `scripts/` folder (xref:45_custom_tasks.adoc[custom tasks]). |link:{dtc-issue}1666[#1666]
 |`install` |Replaced |`./dtcw4 local install doctoolchain`. The v3 task only printed "docToolchain is installed". |
+|`exportStructurizr` |Replaced |xref:../015_tasks/03_task_installBausteinsicht.adoc[Bausteinsicht] (ADR-15), which imports Structurizr DSL. |
 
+|`htmlSanityCheck` |Planned |Port without the Gradle plugin. |link:{dtc-issue}1743[#1743]
+|`verifyConfluenceApiAccess` |Planned |Port; the v4 Confluence client can already verify credentials. |link:{dtc-issue}1744[#1744]
+|`wipeConfluenceSpace` |Planned |Port, limited to the pages below `ancestorId` and with an explicit confirmation for CI. To remove stale pages after each publish, use `deleteOrphanedPages` instead (link:{dtc-issue}512[#512]). |link:{dtc-issue}1360[#1360]
+|`collectIncludes` |Planned |Port. |link:{dtc-issue}1745[#1745]
+|`exportChangeLog` |Planned |Port. |link:{dtc-issue}1746[#1746]
+|`exportContributors` |Planned |Port. |link:{dtc-issue}1747[#1747]
+|`exportConfluence` |Planned |Port; the helper scripts already exist. |link:{dtc-issue}1748[#1748]
+|`exportJiraIssues` |Planned |Port to the current Jira API; the API the v3 task uses answers 410 Gone. |link:{dtc-issue}1525[#1525]
+|`exportJiraSprintChangelog` |Planned |Port together with `exportJiraIssues`. |link:{dtc-issue}1749[#1749]
+|`exportEA` |Planned |Port of the Groovy wrapper; the VBScript stays. Windows only. |link:{dtc-issue}1750[#1750]
+|`exportVisio` |Planned |Port of the Groovy wrapper; the PowerShell script stays. Windows only. |link:{dtc-issue}1751[#1751]
+|`convertToDocx` |Planned |One pandoc task for DOCX and EPUB, after `generateDocbook`. |link:{dtc-issue}1754[#1754]
+|`convertToEpub` |Planned |See `convertToDocx`. |link:{dtc-issue}1754[#1754]
+|`createReferenceDoc` |Planned |See `convertToDocx`. |link:{dtc-issue}1754[#1754]
+|`autobuildSite` |Planned |Replaced by a watch mode in `previewSite`, on every OS. The v3 task ran `bin/autobuildSite.bash`, Linux only. |link:{dtc-issue}1752[#1752]
+|`prependFilename` |Planned |Replaced by setting `:filename:` automatically while rendering, instead of writing it into the sources. |link:{dtc-issue}1753[#1753]
 |`generateDocbook` |Planned |Port as the bridge to pandoc and Word. |link:{dtc-issue}1646[#1646]
 |`exportOpenApi` |Planned |Re-implementation, with options on the command line. |link:{dtc-issue}1648[#1648]
 
@@ -54,28 +72,10 @@ Open:: Not decided yet. Comments on the linked issue are welcome.
 |`previewSite` |Under evaluation |Not ported yet. Until then, open `build/microsite/output/index.html`, which `generateSite` names at the end of its run. |link:{dtc-issue}1733[#1733]
 
 |`dependencyUpdates` |Removed (proposed) |It ran the Gradle versions plugin, and v4 has no Gradle at runtime (ADR-3). docToolchain's own dependencies are scanned by Trivy in CI (ADR-11). |link:{dtc-issue}1733[#1733]
-
-|`convertToDocx` |Open |Needs pandoc and the DocBook output of `generateDocbook`. |link:{dtc-issue}1733[#1733]
-|`convertToEpub` |Open |Needs pandoc and the DocBook output of `generateDocbook`. |link:{dtc-issue}1733[#1733]
-|`createReferenceDoc` |Open |Helper for `convertToDocx`; follows its decision. |link:{dtc-issue}1733[#1733]
-|`htmlSanityCheck` |Open |Was a Gradle plugin; v4 needs another way to run the checker. |link:{dtc-issue}1733[#1733]
-|`exportJiraIssues` |Open |The logic exists in `core/` but has no v4 script. The Jira API the v3 task uses answers 410 Gone. |link:{dtc-issue}1525[#1525]
-|`exportJiraSprintChangelog` |Open |The logic exists in `core/` but has no v4 script. |link:{dtc-issue}1733[#1733]
-|`verifyConfluenceApiAccess` |Open |The logic exists in `core/` but has no v4 script. |link:{dtc-issue}1733[#1733]
-|`wipeConfluenceSpace` |Open |The logic exists in `core/` but has no v4 script. |link:{dtc-issue}1733[#1733]
-|`exportConfluence` |Open |The helper scripts `confluenceToAsciiDoc.groovy` and `html2asciidoc.groovy` exist, but no task. |link:{dtc-issue}1733[#1733]
-|`exportMarkdown` |Open |`generateSite` renders Markdown pages directly; HTML and PDF output have no replacement. |link:{dtc-issue}1733[#1733]
-|`exportStructurizr` |Open |Architecture diagrams as code now go through Bausteinsicht (ADR-15), which imports Structurizr DSL. |link:{dtc-issue}1733[#1733]
-|`exportEA` |Open |Windows only (Enterprise Architect via COM). |link:{dtc-issue}1733[#1733]
-|`exportVisio` |Open |Windows only (Visio via PowerShell). |link:{dtc-issue}1733[#1733]
-|`exportChangeLog` |Open | |link:{dtc-issue}1733[#1733]
-|`exportContributors` |Open | |link:{dtc-issue}1733[#1733]
-|`exportMetrics` |Open | |link:{dtc-issue}1733[#1733]
-|`collectIncludes` |Open | |link:{dtc-issue}1733[#1733]
-|`fixEncoding` |Open | |link:{dtc-issue}1733[#1733]
-|`prependFilename` |Open | |link:{dtc-issue}1733[#1733]
-|`globalReferences` |Open | |link:{dtc-issue}1733[#1733]
-|`autobuildSite` |Open |The v3 task ran `bin/autobuildSite.bash` (Linux only). |link:{dtc-issue}1733[#1733]
+|`exportMarkdown` |Removed |`generateSite` renders Markdown pages directly. Converting Markdown to AsciiDoc is a one-off step; dedicated converters do it. |
+|`exportMetrics` |Removed |It only counted words per file. |
+|`fixEncoding` |Removed |It rewrote sources in place, a one-off step. `lintAsciiDoc` will name files that are not UTF-8 instead. |link:{dtc-issue}1755[#1755]
+|`globalReferences` |Removed |It repaired `G_` anchors in the v3 microsite. Links between documents work in v4 without it. |
 |===
 
 The v3 documentation also had a page for `exportDrawIo`. It was never a task: it described how to keep diagrams.net sources inside PNG files, and that workflow needs no task in v4 either.
