@@ -167,12 +167,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/arc42/chapters/02_architecture_constraints.html</loc>
+    	<loc>https://localhost/arc42/chapters/05_building_block_view.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/arc42/chapters/05_building_block_view.html</loc>
+    	<loc>https://localhost/arc42/chapters/02_architecture_constraints.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -282,12 +282,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_copyThemes.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_exportPPT.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_exportPPT.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_copyThemes.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -317,17 +317,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_exportExcel.html</loc>
-    	<lastmod>2026-12-14</lastmod>
-    </url>
-
-    <url>
     	<loc>https://localhost/015_tasks/03_task_installDacli.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/010_manual/20_install.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_exportExcel.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -337,7 +332,7 @@
     </url>
 
     <url>
-    	<loc>https://localhost/010_manual/40_features.html</loc>
+    	<loc>https://localhost/010_manual/20_install.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -347,12 +342,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/010_manual/50_Frequently_asked_Questions.html</loc>
+    	<loc>https://localhost/010_manual/40_features.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/010_manual/040_contributors.html</loc>
+    	<loc>https://localhost/010_manual/50_Frequently_asked_Questions.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -367,17 +362,22 @@
     </url>
 
     <url>
+    	<loc>https://localhost/010_manual/040_contributors.html</loc>
+    	<lastmod>2026-12-14</lastmod>
+    </url>
+
+    <url>
     	<loc>https://localhost/020_tutorial/030_generateHTML.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/020_arc42.html</loc>
+    	<loc>https://localhost/020_tutorial/010_Install.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/010_Install.html</loc>
+    	<loc>https://localhost/020_tutorial/020_arc42.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -407,12 +407,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/040_microsite/040_generateSite.html</loc>
+    	<loc>https://localhost/020_tutorial/150_multiRepoMicrositeTipsAndTricks.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/150_multiRepoMicrositeTipsAndTricks.html</loc>
+    	<loc>https://localhost/020_tutorial/040_microsite/040_generateSite.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -482,17 +482,17 @@
     </url>
 
     <url>
+    	<loc>https://localhost/ea/Use_Cases_links.html</loc>
+    	<lastmod>2026-12-14</lastmod>
+    </url>
+
+    <url>
     	<loc>https://localhost/ea/Activity_notes_issue1.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
     	<loc>https://localhost/ea/issue1.html</loc>
-    	<lastmod>2026-12-14</lastmod>
-    </url>
-
-    <url>
-    	<loc>https://localhost/ea/Use_Cases_links.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -507,12 +507,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/ea/Use_Cases_notes.html</loc>
+    	<loc>https://localhost/ea/Use_Cases_notes_UseCases.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/ea/Use_Cases_notes_UseCases.html</loc>
+    	<loc>https://localhost/ea/Use_Cases_notes.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 

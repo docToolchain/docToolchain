@@ -266,18 +266,18 @@ var documents = [
 
 {
     "id": 33,
-    "uri": "arc42/chapters/02_architecture_constraints.html",
-    "menu": "arc42",
-    "title": "Architecture Constraints",
-    "text": " Table of Contents Architecture Constraints Technical Constraints Organizational Constraints Conventions Architecture Constraints Technical Constraints Constraint Explanation Groovy (JVM) Primary implementation language (ADR-1). All scripts, the site generator, and integration logic are written in Groovy. This requires a JVM runtime — currently Java 17, but v4 should support Java 21+. No build framework Gradle is removed (ADR-3). No build system sits between dtcw and the Groovy scripts. This means dependency management, classpath construction, and task invocation are handled by dtcw and the scripts themselves. AsciiDoc format All documentation sources must be in AsciiDoc. This is a fundamental design decision. Markdown sources can be converted as a preprocessing step. PlantUML + Graphviz Diagram rendering requires PlantUML (via asciidoctor-diagram gem) and optionally Graphviz. Installed alongside AsciiDoctor as external tools (ADR-6). Cross-platform including Apple Silicon Must run on Linux, macOS (x86_64 and ARM64/Apple Silicon), and Windows. No native/JNI dependencies that break on ARM64 (this is why jBake/OrientDB is replaced — ADR-4). Backward-compatible configuration docToolchainConfig.groovy from v3 projects must work in v4 without changes (QS-14). Config.groovy is the template, docToolchainConfig.groovy is the user&#8217;s config — this is not a dual-config problem; it only appears that way because docToolchain is installed as a tool inside its own repo. Organizational Constraints Constraint Explanation MIT License Open-source license. All dependencies must be compatible. No proprietary libraries in the core distribution. Community-driven development Contributions come from volunteers. The architecture must be approachable — script-first, no compilation step, fast feedback loop. GitHub as development platform Source code, issues, pull requests, CI/CD, and releases hosted on GitHub. CI/CD uses GitHub Actions. Docs-as-code philosophy Documentation is treated as source code: version-controlled, peer-reviewed, built automatically. Ecosystem coherence docToolchain is part of an ecosystem: daCLI (MCP server), Bausteinsicht (architecture-as-code), LLM-Prompts (interaction patterns). Architectural decisions must consider cross-project impact. Conventions Convention Explanation Architecture Decision Records Significant decisions are documented as ADRs with Pugh Matrix evaluation against quality goals. Groovy as scripting language ADR-1. Exception: Visual Basic for Windows COM automation. Semantic Versioning v3 is current production. v4 is the next major version with breaking changes (Gradle removal). Groovy SimpleTemplate Template engine for microsite generation (ADR-4). Existing templates from v3 are reused. Semantic Anchors and Contracts Anchors are precise reference terms (\"arc42\", \"SOLID\", \"Docs-as-Code\") that activate rich knowledge in LLMs. Contracts (in CLAUDE.md ) bundle anchors into reusable working agreements for consistent LLM collaboration. Scripts as primary code artifacts No compiled modules. Groovy scripts are executed directly. Change-to-test cycle under 5 seconds (QS-11). "
-},
-
-{
-    "id": 34,
     "uri": "arc42/chapters/05_building_block_view.html",
     "menu": "arc42",
     "title": "Building Block View",
     "text": " Table of Contents Building Block View Level 1: Whitebox Overall System Level 2: Whitebox Groovy Scripts Level 3: Whitebox Atlassian Integration Building Block View This section decomposes docToolchain v4 into its static building blocks at three levels of detail. The key structural change from v3: Gradle Orchestration and the compiled Core Module are removed. The architecture simplifies to two layers plus an ecosystem of companion tools. Level 1: Whitebox Overall System Tip Source of truth (architecture-as-code). This Level-1 view is also modelled as a versioned Bausteinsicht JSONC model at models/level1-container.jsonc . That model is the machine-readable source of truth; the C4-PlantUML above mirrors it and remains the rendered artifact (Bausteinsicht has no PlantUML exporter yet — see ADR-15). When you change the structure, edit both until an export path is wired (tracked as technical debt in [section-technical-risks] ). Motivation v4 simplifies from four layers (Wrapper &#8594; Gradle &#8594; Script Plugins &#8594; Core Module) to two layers (Wrapper &#8594; Scripts). The Gradle orchestration layer and the compiled Core Module are eliminated. Business logic returns to scripts. Companion tools (daCLI, Bausteinsicht, LLM-Prompts) handle LLM integration as an ecosystem rather than embedding it into docToolchain itself. Note This Level-1 view is a container zoom : it shows the two internal building blocks (Wrapper, Groovy Scripts) and the external systems they call at runtime — AsciiDoctor, Confluence, Jira, and the diagram rendering backend (Kroki, ADR-9). The remaining Chapter 3 context actors (Enterprise Architect, Git, Structurizr) are reached through the same Groovy Scripts building block (the export* scripts) and are elided here only to keep the container diagram readable; they are not a different system boundary. The ecosystem tools differ in lifecycle: daCLI is exercised at runtime (the LLM-edit scenario S3 in Chapter 6 calls it). Bausteinsicht and LLM-Prompts are design-time companion tools — they are used by authors/LLMs while writing documentation; docToolchain core never invokes them at runtime. They are shown for ecosystem context only. Contained Building Blocks Building Block Responsibility Interface Location Wrapper Layer Cross-platform CLI entry point. Constructs classpath from lib/ directory (or resolves via Grape). Manages Java installation. Invokes Groovy scripts directly — no build framework intermediary. Detects execution environment (local/Docker/SDKMAN). CLI: ./dtcw [env] &lt;task&gt; [args] ; differentiated exit codes (0/1/2/3/99, ADR-8). dtcw , dtcw.ps1 , dtcw.bat Groovy Scripts All task logic: document generation (AsciiDoctor invocation), site generation (custom SSG), Confluence publishing, Jira export, changelog extraction, and all other features. Each script is a self-contained unit that runs without compilation. Task entry points: one &lt;taskName&gt;.groovy per task, invoked as groovy.ui.GroovyMain scripts/&lt;taskName&gt;.groovy ; config via ConfigSlurper . scripts/*.groovy daCLI (Ecosystem, runtime) MCP server providing 10 tools for structured document access: navigation, search, section-level read/write, validation. Separate Python process communicating via stdio. MCP over stdio ( get_structure , get_section , search , update_section , …) and a CLI. Separate repository ( dacli/ ) Bausteinsicht (Ecosystem, design-time only) Architecture-as-code tool. JSONC models with bidirectional draw.io sync. Exports PlantUML/PNG for embedding in AsciiDoc. Used by authors/LLMs at design time; not invoked by docToolchain core at runtime. CLI with --format json ; produces PlantUML/PNG artifacts consumed as AsciiDoc includes. Separate repository ( Bausteinsicht/ ) LLM-Prompts (Ecosystem, design-time only) Reusable prompt collection for arc42 documentation: chapter generation, ADR creation, quality scenarios, risk assessment, stakeholder analysis. Used by authors/LLMs at design time; not invoked by docToolchain core at runtime. Prompt text (AsciiDoc) consumed by an LLM; no runtime API. Separate repository ( LLM-Prompts/ ) Level 2: Whitebox Groovy Scripts The scripts are organized into functional groups. Unlike v3 (where scripts were Gradle task definitions applied via apply from: ), v4 scripts are standalone Groovy files invoked directly. Category Scripts Purpose Document Generation generateHTML.groovy , generatePDF.groovy , generateDocbook.groovy , generateDeck.groovy Core document generation. Calls AsciiDoctor CLI (external tool, ADR-6) for rendering. Replaces the AsciiDocBasics.gradle approach. Site Generation generateSite.groovy , lib/MicrositeBaker.groovy , copyThemes.groovy Custom Groovy-based static site generator ( MicrositeBaker , scripts/lib/MicrositeBaker.groovy ) replacing jBake (ADR-4). Groovy SimpleTemplate engine, in-memory content model, modern HTML output. Reads jBake-compatible metadata headers. Atlassian Integration publishToConfluence.groovy , exportJiraIssues.groovy , exportJiraSprintChangelog.groovy , exportConfluence.groovy Confluence publishing (with smart MD5-based update detection) and Jira data export. Contains the Confluence client hierarchy (V1/V2) and Jira client/converter logic formerly in core/ . External Tool Export exportEA.groovy , exportPPT.groovy , exportVisio.groovy , exportStructurizr.groovy , exportOpenApi.groovy Extract diagrams and models from external tools. EA/PPT/Visio are Windows-only (VBScript). Data Import/Export exportExcel.groovy , exportMarkdown.groovy , exportChangelog.groovy , exportContributors.groovy , exportMetrics.groovy , pandoc.groovy Import data from Excel, convert Markdown, extract Git metadata, run Pandoc conversions. Utilities collectIncludes.groovy , fixEncoding.groovy , htmlSanityCheck.groovy , downloadTemplate.groovy Supporting tasks: aggregate includes, fix encodings, validate HTML, download templates. Configuration config.groovy (or loaded inline) Loads docToolchainConfig.groovy via Groovy ConfigSlurper . Provides config access to all scripts. Level 3: Whitebox Atlassian Integration The Atlassian integration scripts contain the richest business logic. In v3 this was the compiled core/ module; in v4 it returns to script form. The key difference from v3: these classes are not compiled into a Shadow JAR . They are Groovy source files loaded at runtime. The script entry point ( publishToConfluence.groovy ) loads helper classes from a shared lib/ directory or via inline GroovyClassLoader . "
+},
+
+{
+    "id": 34,
+    "uri": "arc42/chapters/02_architecture_constraints.html",
+    "menu": "arc42",
+    "title": "Architecture Constraints",
+    "text": " Table of Contents Architecture Constraints Technical Constraints Organizational Constraints Conventions Architecture Constraints Technical Constraints Constraint Explanation Groovy (JVM) Primary implementation language (ADR-1). All scripts, the site generator, and integration logic are written in Groovy. This requires a JVM runtime — currently Java 17, but v4 should support Java 21+. No build framework Gradle is removed (ADR-3). No build system sits between dtcw and the Groovy scripts. This means dependency management, classpath construction, and task invocation are handled by dtcw and the scripts themselves. AsciiDoc format All documentation sources must be in AsciiDoc. This is a fundamental design decision. Markdown sources can be converted as a preprocessing step. PlantUML + Graphviz Diagram rendering requires PlantUML (via asciidoctor-diagram gem) and optionally Graphviz. Installed alongside AsciiDoctor as external tools (ADR-6). Cross-platform including Apple Silicon Must run on Linux, macOS (x86_64 and ARM64/Apple Silicon), and Windows. No native/JNI dependencies that break on ARM64 (this is why jBake/OrientDB is replaced — ADR-4). Backward-compatible configuration docToolchainConfig.groovy from v3 projects must work in v4 without changes (QS-14). Config.groovy is the template, docToolchainConfig.groovy is the user&#8217;s config — this is not a dual-config problem; it only appears that way because docToolchain is installed as a tool inside its own repo. Organizational Constraints Constraint Explanation MIT License Open-source license. All dependencies must be compatible. No proprietary libraries in the core distribution. Community-driven development Contributions come from volunteers. The architecture must be approachable — script-first, no compilation step, fast feedback loop. GitHub as development platform Source code, issues, pull requests, CI/CD, and releases hosted on GitHub. CI/CD uses GitHub Actions. Docs-as-code philosophy Documentation is treated as source code: version-controlled, peer-reviewed, built automatically. Ecosystem coherence docToolchain is part of an ecosystem: daCLI (MCP server), Bausteinsicht (architecture-as-code), LLM-Prompts (interaction patterns). Architectural decisions must consider cross-project impact. Conventions Convention Explanation Architecture Decision Records Significant decisions are documented as ADRs with Pugh Matrix evaluation against quality goals. Groovy as scripting language ADR-1. Exception: Visual Basic for Windows COM automation. Semantic Versioning v3 is current production. v4 is the next major version with breaking changes (Gradle removal). Groovy SimpleTemplate Template engine for microsite generation (ADR-4). Existing templates from v3 are reused. Semantic Anchors and Contracts Anchors are precise reference terms (\"arc42\", \"SOLID\", \"Docs-as-Code\") that activate rich knowledge in LLMs. Contracts (in CLAUDE.md ) bundle anchors into reusable working agreements for consistent LLM collaboration. Scripts as primary code artifacts No compiled modules. Groovy scripts are executed directly. Change-to-test cycle under 5 seconds (QS-11). "
 },
 
 {
@@ -450,18 +450,18 @@ var documents = [
 
 {
     "id": 56,
-    "uri": "015_tasks/03_task_copyThemes.html",
-    "menu": "tasks",
-    "title": "copyThemes",
-    "text": " Table of Contents copyThemes About This Task Usage Where the Theme Is Copied Related Tasks Source .gravatar img { margin-left: 3px; border-radius: 4px; } copyThemes About This Task copyThemes copies one of docToolchain&#8217;s built-in themes into your project so you can customize it. Two themes are available: jBakeTheme — the microsite (jBake) theme: GSP templates plus CSS/JS assets used by generateSite . pdfTheme — the theme used by generatePDF . Once copied, the theme lives in your project under version control, and your changes survive docToolchain upgrades. Usage The theme to copy is passed as an argument — there is no interactive prompt, so the task works in CI/CD pipelines and with LLM agents. ./dtcw4 local copyThemes jBakeTheme # copy the microsite theme ./dtcw4 local copyThemes pdfTheme # copy the PDF theme Calling the task without a valid argument prints a usage message and exits with a non-zero status. Where the Theme Is Copied Theme Target location jBakeTheme &lt;inputPath&gt;/&lt;microsite.siteFolder&gt; (default ../site , i.e. src/site ) pdfTheme pdfThemeDir from your config (default ./src/docs/pdfTheme ) After copying, the task reminds you to set the matching config property ( microsite.siteFolder or pdfThemeDir ) if it isn&#8217;t set yet, so generateSite / generatePDF pick up your customized theme. Related Tasks generateSite — uses the jBakeTheme generatePDF — uses the pdfTheme Source View the source of this task: scripts/copyThemes.groovy on GitHub "
-},
-
-{
-    "id": 57,
     "uri": "015_tasks/03_task_exportPPT.html",
     "menu": "tasks",
     "title": "exportPPT",
     "text": " Table of Contents exportPPT About This Task Further Reading Source .gravatar img { margin-left: 3px; border-radius: 4px; } exportPPT About This Task Exports PowerPoint slides ( .pptx ) as PNG images and extracts speaker notes as AsciiDoc. ./dtcw4 local exportPPT In v4, this task uses Apache POI for rendering and works on all platforms (Linux, macOS, Windows). The v3 version was Windows-only (VBScript). Note Only .pptx files are supported. Legacy .ppt format is not supported. Generated Output For each &lt;name&gt;.pptx found under your input path, the task writes: slide images to src/docs/images/ppt/&lt;name&gt;/slide_NNN.png (one PNG per slide), speaker notes to src/docs/ppt/&lt;name&gt;/slide_NNN_notes.adoc (only for slides that have notes), a ready-to-include AsciiDoc file at src/docs/ppt/&lt;name&gt;/&lt;name&gt;.adoc . The generated &lt;name&gt;.adoc contains one section per slide, each with the slide title as a === heading, the slide image, and an include of the slide&#8217;s notes: === &lt;slide title&gt; image::ppt/&lt;name&gt;/slide_001.png[&lt;slide title&gt;] include::slide_001_notes.adoc[] Include the generated &lt;name&gt;.adoc from your own document to embed the slides and notes. Further Reading Do More with Slides Source View the source of this task: scripts/exportPPT.groovy on GitHub "
+},
+
+{
+    "id": 57,
+    "uri": "015_tasks/03_task_copyThemes.html",
+    "menu": "tasks",
+    "title": "copyThemes",
+    "text": " Table of Contents copyThemes About This Task Usage Where the Theme Is Copied Related Tasks Source .gravatar img { margin-left: 3px; border-radius: 4px; } copyThemes About This Task copyThemes copies one of docToolchain&#8217;s built-in themes into your project so you can customize it. Two themes are available: jBakeTheme — the microsite (jBake) theme: GSP templates plus CSS/JS assets used by generateSite . pdfTheme — the theme used by generatePDF . Once copied, the theme lives in your project under version control, and your changes survive docToolchain upgrades. Usage The theme to copy is passed as an argument — there is no interactive prompt, so the task works in CI/CD pipelines and with LLM agents. ./dtcw4 local copyThemes jBakeTheme # copy the microsite theme ./dtcw4 local copyThemes pdfTheme # copy the PDF theme Calling the task without a valid argument prints a usage message and exits with a non-zero status. Where the Theme Is Copied Theme Target location jBakeTheme &lt;inputPath&gt;/&lt;microsite.siteFolder&gt; (default ../site , i.e. src/site ) pdfTheme pdfThemeDir from your config (default ./src/docs/pdfTheme ) After copying, the task reminds you to set the matching config property ( microsite.siteFolder or pdfThemeDir ) if it isn&#8217;t set yet, so generateSite / generatePDF pick up your customized theme. Related Tasks generateSite — uses the jBakeTheme generatePDF — uses the pdfTheme Source View the source of this task: scripts/copyThemes.groovy on GitHub "
 },
 
 {
@@ -506,14 +506,6 @@ var documents = [
 
 {
     "id": 63,
-    "uri": "015_tasks/03_task_exportExcel.html",
-    "menu": "tasks",
-    "title": "exportExcel",
-    "text": " Table of Contents exportExcel About This Task Including Exported Data Further Reading Source .gravatar img { margin-left: 3px; border-radius: 4px; } exportExcel About This Task Exports Excel spreadsheets ( .xlsx ) to CSV and AsciiDoc tables using Apache POI. Each worksheet is exported as both .csv and .adoc . Formulas are evaluated and exported statically. ./dtcw4 local exportExcel Output is written to &lt;inputPath&gt;/excel/[filename]/[worksheet].(adoc|csv) (by default src/docs/excel/&#8230;&#8203; ). The src folder is used (not build ) to preserve change history in version control. Including Exported Data As AsciiDoc table (preserves alignment, col-span, row-span, colors): include::excel/Sample.xlsx/Numerical.adoc[] As CSV: [options=\"header\",format=\"csv\"] |=== include::excel/Sample.xlsx/Numerical.csv[] |=== Further Reading asciidoctorj-office-extension — an alternative approach Source View the source of this task: scripts/exportExcel.groovy on GitHub "
-},
-
-{
-    "id": 64,
     "uri": "015_tasks/03_task_installDacli.html",
     "menu": "tasks",
     "title": "installDacli",
@@ -521,15 +513,15 @@ var documents = [
 },
 
 {
-    "id": 65,
-    "uri": "010_manual/20_install.html",
-    "menu": "manual",
-    "title": "Install docToolchain",
-    "text": " Table of Contents Install docToolchain Prerequisites Quick Start How It Works Running in Docker Updating Environment Variables Install docToolchain Prerequisites Java 17, 21 or 25 — check with java -version ( ./dtcw4 local install java installs Java 25 for you) git — needed to clone docToolchain during installation Bash — dtcw4 is a Bash script (on Windows, use WSL2) Quick Start 1. Get the Wrapper Script Download dtcw4 into your project directory: cd &lt;your project&gt; curl -Lo dtcw4 https://doctoolchain.org/dtcw4 chmod +x dtcw4 On Windows, use WSL2. dtcw4 is a Bash script. 2. Install docToolchain # Install Java if needed ./dtcw4 local install java # Install docToolchain v4 ./dtcw4 local install doctoolchain This clones the main-4.x branch and builds the runtime JARs once (~2 min). After that, no build tool is involved at runtime. 3. Download a Template (optional) First, create a config file if you don&#8217;t have one yet: touch docToolchainConfig.groovy ./dtcw4 local downloadTemplate This interactively installs the arc42 architecture template and updates your config file. 4. Generate Output ./dtcw4 local generateHTML ./dtcw4 local generatePDF ./dtcw4 local generateSite Output is written to the build/ directory: build/ ├── html5/ # generateHTML output ├── pdf/ # generatePDF output └── microsite/ └── output/ # generateSite output 5. List All Tasks ./dtcw4 tasks How It Works Only dtcw4 lives in your project directory. It handles: Installation : Clones docToolchain from GitHub and builds the runtime JARs once. Task execution : Delegates to the installed dtcw in ~/.doctoolchain/docToolchain-4.0.0/ , which runs tasks directly via the JVM — no Gradle, no daemon. Runtime JARs are stored in ~/.doctoolchain/docToolchain-4.0.0/lib/ . Task execution uses direct JVM invocation (~2-3s startup). Running in Docker docToolchain provides a container image from Docker Hub : ./dtcw4 docker generateHTML The wrapper script detects the container engine and pulls the image automatically. Custom Docker Image ./dtcw4 docker image &lt;image_name&gt; generateHTML Environment Variables for Docker Create a file dtcw_docker.env in your project directory: PROJECT=MY_PROJECT TEAM=MY_TEAM Updating ./dtcw4 local install doctoolchain --update This pulls the latest main-4.x and rebuilds the runtime JARs. Environment Variables Variable Default Description DTC_VERSION 4.0.0 docToolchain version to use DTC_V4_BRANCH main-4.x Git branch to install from DTC_HEADLESS auto-detected Set to true for non-interactive mode (CI/CD) DTC_CONFIG_FILE docToolchainConfig.groovy Path to configuration file DTC_SITETHEME (none) URL to an external microsite theme zip "
+    "id": 64,
+    "uri": "015_tasks/03_task_exportExcel.html",
+    "menu": "tasks",
+    "title": "exportExcel",
+    "text": " Table of Contents exportExcel About This Task Including Exported Data Further Reading Source .gravatar img { margin-left: 3px; border-radius: 4px; } exportExcel About This Task Exports Excel spreadsheets ( .xlsx ) to CSV and AsciiDoc tables using Apache POI. Each worksheet is exported as both .csv and .adoc . Formulas are evaluated and exported statically. ./dtcw4 local exportExcel Output is written to &lt;inputPath&gt;/excel/[filename]/[worksheet].(adoc|csv) (by default src/docs/excel/&#8230;&#8203; ). The src folder is used (not build ) to preserve change history in version control. Including Exported Data As AsciiDoc table (preserves alignment, col-span, row-span, colors): include::excel/Sample.xlsx/Numerical.adoc[] As CSV: [options=\"header\",format=\"csv\"] |=== include::excel/Sample.xlsx/Numerical.csv[] |=== Further Reading asciidoctorj-office-extension — an alternative approach Source View the source of this task: scripts/exportExcel.groovy on GitHub "
 },
 
 {
-    "id": 66,
+    "id": 65,
     "uri": "010_manual/30_config.html",
     "menu": "manual",
     "title": "Configuration",
@@ -537,19 +529,27 @@ var documents = [
 },
 
 {
-    "id": 67,
-    "uri": "010_manual/40_features.html",
+    "id": 66,
+    "uri": "010_manual/20_install.html",
     "menu": "manual",
-    "title": "Features",
-    "text": " Table of Contents Features Fast Startup No Ruby Required Multiple Output Formats Multiple Markup Formats Diagram Support Math &amp; Formulas (STEM) Confluence Publishing Cross-Platform Template Support CI/CD Ready Features docToolchain v4 is a docs-as-code tool that generates professional documentation from AsciiDoc sources. Fast Startup Tasks run via direct JVM invocation — no Gradle daemon, no build system overhead. Typical startup time is 2-3 seconds. No Ruby Required v4 uses AsciidoctorJ (the Java port of AsciiDoctor) exclusively. No Ruby gems, no external asciidoctor CLI needed. Multiple Output Formats Generate HTML, PDF, or a full microsite from the same AsciiDoc sources. See the Tasks section for all available output formats. Multiple Markup Formats The microsite renders more than AsciiDoc: Markdown and plain HTML work out of the box, and reStructuredText ( .rst ) is supported via a one-line converter entry. See Multi-Markup for the full list and how to enable .rst . Diagram Support Built-in support for text-based diagrams via asciidoctor-diagram : PlantUML, ditaa, Mermaid, and more. Math &amp; Formulas (STEM) docToolchain renders mathematical and scientific formulas (AsciiDoc STEM content). STEM is enabled out of the box — no configuration needed. Use it inline or as a block, in either the latexmath or the asciimath notation: A square root inline: stem:[sqrt(4) = 2]. [latexmath] ++++ \\sum_{i=1}^{n} i = \\frac{n(n+1)}{2} ++++ [asciimath] ++++ sum_(i=1)^n i = (n(n+1))/2 ++++ The default notation for an unqualified \\$…\\$ / [stem] is latexmath . Override it per document with :stem: asciimath , or pin a single expression with the explicit [asciimath] / [latexmath] block forms shown above. Formulas render in all main output formats: HTML — rendered in the browser via MathJax. PDF — rendered natively by asciidoctor-pdf. Note In the microsite, MathJax is loaded the same way as in standalone HTML. For fully offline / self-contained sites you can bundle MathJax locally instead of loading it from a CDN — see the tracking issue . Confluence Publishing Publish your documentation directly to Confluence, keeping docs-as-code and Confluence in sync. Only changed pages are updated — no spam for page watchers. Cross-Platform All tasks work on Linux, macOS, and Windows. The exportPPT task uses Apache POI — no Windows-only dependencies. Template Support Bootstrap your project with architecture templates like arc42 or req42 . CI/CD Ready Set DTC_HEADLESS=true for non-interactive mode. Works with GitHub Actions, GitLab CI, Jenkins, and any CI system with Java 17, 21 or 25. "
+    "title": "Install docToolchain",
+    "text": " Table of Contents Install docToolchain Prerequisites Quick Start How It Works Running in Docker Updating Environment Variables Install docToolchain Prerequisites Java 17, 21 or 25 — check with java -version ( ./dtcw4 local install java installs Java 25 for you) git — needed to clone docToolchain during installation Bash — dtcw4 is a Bash script (on Windows, use WSL2) Quick Start 1. Get the Wrapper Script Download dtcw4 into your project directory: cd &lt;your project&gt; curl -Lo dtcw4 https://doctoolchain.org/dtcw4 chmod +x dtcw4 On Windows, use WSL2. dtcw4 is a Bash script. 2. Install docToolchain # Install Java if needed ./dtcw4 local install java # Install docToolchain v4 ./dtcw4 local install doctoolchain This clones the main-4.x branch and builds the runtime JARs once (~2 min). After that, no build tool is involved at runtime. 3. Download a Template (optional) First, create a config file if you don&#8217;t have one yet: touch docToolchainConfig.groovy ./dtcw4 local downloadTemplate This interactively installs the arc42 architecture template and updates your config file. 4. Generate Output ./dtcw4 local generateHTML ./dtcw4 local generatePDF ./dtcw4 local generateSite Output is written to the build/ directory: build/ ├── html5/ # generateHTML output ├── pdf/ # generatePDF output └── microsite/ └── output/ # generateSite output 5. List All Tasks ./dtcw4 tasks How It Works Only dtcw4 lives in your project directory. It handles: Installation : Clones docToolchain from GitHub and builds the runtime JARs once. Task execution : Delegates to the installed dtcw in ~/.doctoolchain/docToolchain-4.0.0/ , which runs tasks directly via the JVM — no Gradle, no daemon. Runtime JARs are stored in ~/.doctoolchain/docToolchain-4.0.0/lib/ . Task execution uses direct JVM invocation (~2-3s startup). Running in Docker docToolchain provides a container image from Docker Hub : ./dtcw4 docker generateHTML The wrapper script detects the container engine and pulls the image automatically. Custom Docker Image ./dtcw4 docker image &lt;image_name&gt; generateHTML Environment Variables for Docker Create a file dtcw_docker.env in your project directory: PROJECT=MY_PROJECT TEAM=MY_TEAM Updating ./dtcw4 local install doctoolchain --update This pulls the latest main-4.x and rebuilds the runtime JARs. Environment Variables Variable Default Description DTC_VERSION 4.0.0 docToolchain version to use DTC_V4_BRANCH main-4.x Git branch to install from DTC_HEADLESS auto-detected Set to true for non-interactive mode (CI/CD) DTC_CONFIG_FILE docToolchainConfig.groovy Path to configuration file DTC_SITETHEME (none) URL to an external microsite theme zip "
 },
 
 {
-    "id": 68,
+    "id": 67,
     "uri": "010_manual/45_custom_tasks.html",
     "menu": "manual",
     "title": "Extending docToolchain: Custom Tasks and Monkey-Patching",
     "text": " Table of Contents Extending docToolchain: Custom Tasks and Monkey-Patching How task resolution works Adding a custom task Monkey-patching an installed task Security note Extending docToolchain: Custom Tasks and Monkey-Patching docToolchain ships every task as a self-contained Groovy script. You can use the same mechanism in your own project — to add a task or to change one that docToolchain already provides. Neither needs a fork, a build step, or an edit to a registry. Note This is a v4 feature (the Gradle-free runtime driven by dtcw / dtcw4 ). The older v3 customTasks config entry belongs to the Gradle build and does not apply here. How task resolution works When you run ./dtcw &lt;task&gt; , the wrapper looks for the task script in two places, the project first, the installation second : scripts/&lt;task&gt;.groovy in your project (the project scripts directory ) &lt;task&gt;.groovy in the installed docToolchain ( ~/.doctoolchain/docToolchain-&lt;version&gt;/scripts/ ) A file counts as a task only if it carries the marker // @task within its first five lines — exactly the rule used by the built-in tasks. This is how a project script can be discovered without you registering it anywhere. The project scripts directory defaults to scripts/ under your project root. Override it with the environment variable DTC_PROJECT_SCRIPTS_DIR . Note In the docker environment the project is mounted at a fixed location inside the container, so DTC_PROJECT_SCRIPTS_DIR must be a path relative to the project root. An absolute value cannot be reached inside the container, so project tasks would not be found there (resolution falls back to the installed task). Adding a custom task Create a skeleton with createTask and edit it: ./dtcw createTask exportNotion This writes scripts/exportNotion.groovy with the // @task marker already in place. Add your logic, then run it: ./dtcw exportNotion It also shows up in the task list, under its own heading: ./dtcw tasks You can of course create the file by hand instead — the only requirement is the // @task marker near the top. Reusing docToolchain&#8217;s helpers A custom task can reuse the bundled helpers (for example DtcConfig to read docToolchainConfig.groovy ). They live in the installation, not your project, and dtcw tells your script where via the dtc.scriptsHome system property: def docDir = System.getProperty('docDir', '.') def configFile = System.getProperty('mainConfigFile', 'docToolchainConfig.groovy') def scriptsHome = System.getProperty('dtc.scriptsHome') def gcl = new GroovyClassLoader(this.class.classLoader) def DtcConfig = gcl.parseClass(new File(scriptsHome, 'lib/DtcConfig.groovy')) def config = DtcConfig.load(docDir, configFile).getRaw() println \"inputPath is ${config.inputPath}\" The skeleton created by createTask already contains this pattern. Monkey-patching an installed task To change what a shipped task does, copy it into your project and edit the copy: ./dtcw copyTask generateHTML This copies the installed generateHTML.groovy to scripts/generateHTML.groovy in your project. Because the project copy has the same name as an installed task, it overrides it: from now on ./dtcw generateHTML runs your copy. docToolchain makes the override visible so you never patch by accident: ./dtcw generateHTML prints a note to stderr that the installed task is being overridden by your project file. ./dtcw tasks lists generateHTML as overridden by scripts/generateHTML.groovy . The copy keeps working even though it now lives in your project: its bundled helpers and resources still resolve from the installation via dtc.scriptsHome . To return to the shipped behaviour, simply delete your copy. Warning A monkey-patched task is pinned to the version you copied. After upgrading docToolchain, re-copy the task if you want to pick up upstream changes. Security note Project tasks are Groovy code that runs with your privileges — the same trust level that docToolchainConfig.groovy already has, since it too is executable Groovy. Opening someone else&#8217;s project and running dtcw runs their scripts. Treat a project&#8217;s scripts/ directory with the same care as its config. "
+},
+
+{
+    "id": 68,
+    "uri": "010_manual/40_features.html",
+    "menu": "manual",
+    "title": "Features",
+    "text": " Table of Contents Features Fast Startup No Ruby Required Multiple Output Formats Multiple Markup Formats Diagram Support Math &amp; Formulas (STEM) Confluence Publishing Cross-Platform Template Support CI/CD Ready Features docToolchain v4 is a docs-as-code tool that generates professional documentation from AsciiDoc sources. Fast Startup Tasks run via direct JVM invocation — no Gradle daemon, no build system overhead. Typical startup time is 2-3 seconds. No Ruby Required v4 uses AsciidoctorJ (the Java port of AsciiDoctor) exclusively. No Ruby gems, no external asciidoctor CLI needed. Multiple Output Formats Generate HTML, PDF, or a full microsite from the same AsciiDoc sources. See the Tasks section for all available output formats. Multiple Markup Formats The microsite renders more than AsciiDoc: Markdown and plain HTML work out of the box, and reStructuredText ( .rst ) is supported via a one-line converter entry. See Multi-Markup for the full list and how to enable .rst . Diagram Support Built-in support for text-based diagrams via asciidoctor-diagram : PlantUML, ditaa, Mermaid, and more. Math &amp; Formulas (STEM) docToolchain renders mathematical and scientific formulas (AsciiDoc STEM content). STEM is enabled out of the box — no configuration needed. Use it inline or as a block, in either the latexmath or the asciimath notation: A square root inline: stem:[sqrt(4) = 2]. [latexmath] ++++ \\sum_{i=1}^{n} i = \\frac{n(n+1)}{2} ++++ [asciimath] ++++ sum_(i=1)^n i = (n(n+1))/2 ++++ The default notation for an unqualified \\$…\\$ / [stem] is latexmath . Override it per document with :stem: asciimath , or pin a single expression with the explicit [asciimath] / [latexmath] block forms shown above. Formulas render in all main output formats: HTML — rendered in the browser via MathJax. PDF — rendered natively by asciidoctor-pdf. Note In the microsite, MathJax is loaded the same way as in standalone HTML. For fully offline / self-contained sites you can bundle MathJax locally instead of loading it from a CDN — see the tracking issue . Confluence Publishing Publish your documentation directly to Confluence, keeping docs-as-code and Confluence in sync. Only changed pages are updated — no spam for page watchers. Cross-Platform All tasks work on Linux, macOS, and Windows. The exportPPT task uses Apache POI — no Windows-only dependencies. Template Support Bootstrap your project with architecture templates like arc42 or req42 . CI/CD Ready Set DTC_HEADLESS=true for non-interactive mode. Works with GitHub Actions, GitLab CI, Jenkins, and any CI system with Java 17, 21 or 25. "
 },
 
 {
@@ -562,14 +562,6 @@ var documents = [
 
 {
     "id": 70,
-    "uri": "010_manual/040_contributors.html",
-    "menu": "-",
-    "title": "moved",
-    "text": " document.location.href = '../10_about/30_community.html'; "
-},
-
-{
-    "id": 71,
     "uri": "010_manual/010_introduction_and_goals.html",
     "menu": "-",
     "title": "moved",
@@ -577,11 +569,19 @@ var documents = [
 },
 
 {
-    "id": 72,
+    "id": 71,
     "uri": "010_manual/60_further_reading.html",
     "menu": "manual",
     "title": "Useful Resources",
     "text": " Table of Contents Useful Resources Underlying Technologies Books Useful Resources Underlying Technologies Markup AsciiDoc Our preferred markup language for technical docs. Asciidoctor User-Manual AsciiDoc Syntax Quick Reference \"Asciidoctor Deep Dive Video\" by Alexander Schwartz Markdown jBake also supports Markdown via flexmark-java . Templates arc42 arc42 — architecture documentation template arc42 Tips &amp; Tricks arc42 FAQ Docs as Code Docs as Code Docs-as-Code Write the Docs: Docs-as-Code Static Site Generator jBake jBake — drove generateSite in v3; v4 uses a built-in generator ( MicrositeBaker ) Docsy — the standard theme in v3; v4 ships Bootstrap 5 GSP templates Bootstrap 5 — CSS framework Books Title Author Language Docs Like Code Anne Gentle English arc42 by Example Gernot Starke, Stefan Zörner, Michael Simons, Ralf D. Müller English Communicating Software Architectures with arc42 Gernot Starke, Peter Hruschka English "
+},
+
+{
+    "id": 72,
+    "uri": "010_manual/040_contributors.html",
+    "menu": "-",
+    "title": "moved",
+    "text": " document.location.href = '../10_about/30_community.html'; "
 },
 
 {
@@ -594,18 +594,18 @@ var documents = [
 
 {
     "id": 74,
-    "uri": "020_tutorial/020_arc42.html",
-    "menu": "tutorial",
-    "title": "arc42 Template",
-    "text": " Table of Contents Get the arc42 Template Get the arc42 Template To work with docToolchain, you first need some documents. Let&#8217;s fetch the arc42 template for software architecture documentation. docToolchain comes with a task called downloadTemplate . ./dtcw4 local downloadTemplate On Windows, use WSL2 — dtcw4 is a Bash script. The task asks you interactively which language and variant you want. It downloads the template, unpacks it to src/docs/arc42 , and adds it to your configuration file. For CI/CD use, set DTC_HEADLESS=true to use defaults (English, without help). That&#8217;s it — you now have docToolchain with the arc42 template installed. Let&#8217;s render it as HTML, PDF, or Microsite in the next steps. "
-},
-
-{
-    "id": 75,
     "uri": "020_tutorial/010_Install.html",
     "menu": "tutorial",
     "title": "Install docToolchain",
     "text": " Table of Contents Welcome! Prerequisites 1. Get the Wrapper Script 2. Install docToolchain 3. Try It Out Problems &amp; solutions Welcome! Nice to meet you. Glad that you want to learn more about using docToolchain. Start by installing what you need. The following steps guide you through the installation. If you encounter problems, create a GitHub issue and the community will help you. Prerequisites Java 17, 21 or 25 git Bash — on Windows, use WSL2 1. Get the Wrapper Script cd &lt;your project&gt; curl -Lo dtcw4 https://doctoolchain.org/dtcw4 chmod +x dtcw4 On Windows, use WSL2. dtcw4 is a Bash script. 2. Install docToolchain ./dtcw4 local install java # if Java is not installed ./dtcw4 local install doctoolchain 3. Try It Out ./dtcw4 tasks This lists all available tasks. Problems &amp; solutions dtcw4 doesn&#8217;t run You might get an error like: ./dtcw4: line 1: syntax error near unexpected token `newline' ./dtcw4: line 1: `&lt;!DOCTYPE html&gt;' This means the wrapper didn&#8217;t download correctly (an HTML page was downloaded instead). Please redownload the wrapper. Docker throws an error On Windows you might get: Error response from daemon: user declined directory sharing C:\\Users\\path_to_my_folder Go to Docker Dashboard &#8594; Settings &#8594; Resources &#8594; File Sharing. Add the required folder and hit Apply &amp; Restart. "
+},
+
+{
+    "id": 75,
+    "uri": "020_tutorial/020_arc42.html",
+    "menu": "tutorial",
+    "title": "arc42 Template",
+    "text": " Table of Contents Get the arc42 Template Get the arc42 Template To work with docToolchain, you first need some documents. Let&#8217;s fetch the arc42 template for software architecture documentation. docToolchain comes with a task called downloadTemplate . ./dtcw4 local downloadTemplate On Windows, use WSL2 — dtcw4 is a Bash script. The task asks you interactively which language and variant you want. It downloads the template, unpacks it to src/docs/arc42 , and adds it to your configuration file. For CI/CD use, set DTC_HEADLESS=true to use defaults (English, without help). That&#8217;s it — you now have docToolchain with the arc42 template installed. Let&#8217;s render it as HTML, PDF, or Microsite in the next steps. "
 },
 
 {
@@ -650,18 +650,18 @@ var documents = [
 
 {
     "id": 81,
-    "uri": "020_tutorial/040_microsite/040_generateSite.html",
-    "menu": "tutorial",
-    "title": "generateSite",
-    "text": " Table of Contents generateSite generateSite The generateSite task creates a full documentation website. It uses docToolchain&#8217;s built-in site generator to produce a microsite with a landing page, navigation, local search, and edit links. ./dtcw4 local generateSite On Windows, use WSL2 — dtcw4 is a Bash script. generateSite expects a landing page. Configure it in docToolchainConfig.groovy and provide the matching file (the project template already ships both): microsite.with { landingPage = 'landingpage.gsp' // file in src/site/doc/ } The output is written to build/microsite/output/ . Open build/microsite/output/index.html in your browser to view the results. Some JavaScript-based features (like search) require serving the site via HTTP. Use any local web server, e.g. python3 -m http.server -d build/microsite/output . Figure 1. generated output of generateSite task "
-},
-
-{
-    "id": 82,
     "uri": "020_tutorial/150_multiRepoMicrositeTipsAndTricks.html",
     "menu": "tutorial",
     "title": "Building a microsite from multiple repositories",
     "text": " Table of Contents Multiple Repositories Backlinks to the repositories Multiple Repositories Modern software development teams maintain several git repositories. If they commit to having documentation close to the code, they will inevitably have documentation spread over several repositories. DocToolchain supports building documentation such as a microsite from several repositories precisely by not supporting it in any particular way. You can just checkout all repositories you need, and extract and arrange the content of their docs folders as you need before you build the documentation. Backlinks to the repositories DocToolchain offers two helpful links in the top right corner of every page: Improve this doc Opens a new tab to directly edit the respective page on e.g. GitHub Create an issue Lets you create a new issue in a defined git repository. The URLs for both activities can be specified in docToolchainConfig.groovy , in the fields issueUrl and gitRepoUrl . However, if you build your documentation from several repos, you&#8217;ll want to link to different repos. A simple fix is to do a postprocessing step with sed and replace the default URLs with the correct ones. If your way of arranging the documentation folders from the different repos is simple enough, you can simply run sed with a different URL on each of the different generated folders. If your arrangement is more complicated, e.g. because you merge all repos ADRs into one folder, you can do a preprocessing step in advance. In each repo, automatically set the :filename: tag and prefix the value with a unique identifier for the repository. Move your adoc files to the desired target folders. run generateSite In the generated HTML files, replace the repository in the backlinks. By including the prefix in your query, you can make sure to target the correct repository. "
+},
+
+{
+    "id": 82,
+    "uri": "020_tutorial/040_microsite/040_generateSite.html",
+    "menu": "tutorial",
+    "title": "generateSite",
+    "text": " Table of Contents generateSite generateSite The generateSite task creates a full documentation website. It uses docToolchain&#8217;s built-in site generator to produce a microsite with a landing page, navigation, local search, and edit links. ./dtcw4 local generateSite On Windows, use WSL2 — dtcw4 is a Bash script. generateSite expects a landing page. Configure it in docToolchainConfig.groovy and provide the matching file (the project template already ships both): microsite.with { landingPage = 'landingpage.gsp' // file in src/site/doc/ } The output is written to build/microsite/output/ . Open build/microsite/output/index.html in your browser to view the results. Some JavaScript-based features (like search) require serving the site via HTTP. Use any local web server, e.g. python3 -m http.server -d build/microsite/output . Figure 1. generated output of generateSite task "
 },
 
 {
@@ -770,6 +770,14 @@ var documents = [
 
 {
     "id": 96,
+    "uri": "ea/Use_Cases_links.html",
+    "menu": "ea",
+    "title": "Use_Cases_links.ad",
+    "text": " . and this is just a test for issue #2 https://github.com/rdmueller/docToolchain/issues/2 "
+},
+
+{
+    "id": 97,
     "uri": "ea/Activity_notes_issue1.html",
     "menu": "ea",
     "title": "Activity_notes_issue1.ad",
@@ -777,19 +785,11 @@ var documents = [
 },
 
 {
-    "id": 97,
+    "id": 98,
     "uri": "ea/issue1.html",
     "menu": "ea",
     "title": "issue1.ad",
     "text": " Activity1 Just a test for issue #1 https://github.com/rdmueller/docToolchain/issues/1 "
-},
-
-{
-    "id": 98,
-    "uri": "ea/Use_Cases_links.html",
-    "menu": "ea",
-    "title": "Use_Cases_links.ad",
-    "text": " . and this is just a test for issue #2 https://github.com/rdmueller/docToolchain/issues/2 "
 },
 
 {
@@ -810,17 +810,17 @@ var documents = [
 
 {
     "id": 101,
-    "uri": "ea/Use_Cases_notes.html",
+    "uri": "ea/Use_Cases_notes_UseCases.html",
     "menu": "ea",
-    "title": "Use_Cases_notes.ad",
+    "title": "Use_Cases_notes_UseCases.ad",
     "text": " docToolchain is a gradle/maven build which turns asciidoc documentation into HTML5 rendered files. create stunning docs invoked by gradle or maven command "
 },
 
 {
     "id": 102,
-    "uri": "ea/Use_Cases_notes_UseCases.html",
+    "uri": "ea/Use_Cases_notes.html",
     "menu": "ea",
-    "title": "Use_Cases_notes_UseCases.ad",
+    "title": "Use_Cases_notes.ad",
     "text": " docToolchain is a gradle/maven build which turns asciidoc documentation into HTML5 rendered files. create stunning docs invoked by gradle or maven command "
 },
 
