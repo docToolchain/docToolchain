@@ -355,7 +355,10 @@ while (More input HTML files?) is (yes)
     :Compute MD5 hash of page content;
 
     if (Page exists in Confluence?) then (yes)
-      if (Hash matches remote?) then (yes)
+      if (Parent section changed\nand page lies below the ancestor?) then (yes)
+        :Move page to its new parent (BR-3.5);
+      endif
+      if (Hash matches remote and page not moved?) then (yes)
         :Skip — content unchanged;
       else (changed)
         :Transform HTML to
@@ -374,6 +377,18 @@ while (More input HTML files?) is (yes)
   endwhile (no)
 endwhile (no)
 
+if (deleteOrphanedPages = true? (BR-3.1)) then (yes)
+  while (More ancestors with inputs?) is (yes)
+    if (This run published pages\nbelow the ancestor? (BR-3.4)) then (yes)
+      :Fetch pages below the ancestor (BR-3.2);
+      :Delete those not published in this run
+      that carry the docToolchain marker (BR-3.3);
+    else (none)
+      :Warn and skip this ancestor;
+    endif
+  endwhile (no)
+endif
+
 :Print summary:
 "Published: N created, M updated,
 K skipped (unchanged)";
@@ -381,6 +396,15 @@ K skipped (unchanged)";
 stop
 @enduml
 ----
+
+==== Business Rules
+
+[horizontal]
+BR-3.1:: Deleting orphaned pages is off unless `confluence.deleteOrphanedPages = true`.
+BR-3.2:: Only pages below the `ancestorId` of an input are candidates for deletion. Inputs without an ancestor are skipped with a warning; the rest of the space is never touched.
+BR-3.3:: A candidate is deleted only if this run did not publish it and its body carries the docToolchain hash marker. Pages written by hand stay.
+BR-3.4:: If a run publishes no page below an ancestor, no page below that ancestor is deleted.
+BR-3.5:: When every input has an ancestor, a page found below an ancestor whose parent section changed is moved to its new parent instead of failing the publish.
 
 ==== Acceptance Criteria
 
@@ -420,6 +444,32 @@ Feature: Publish to Confluence
     When I run ./dtcw publishToConfluence
     Then the exit code is non-zero
     And the error includes the API URL
+
+  Scenario: A removed section deletes its page (BR-3.3)
+    Given deleteOrphanedPages is true
+    And the input has an ancestorId
+    And a section was published before and is now removed from the document
+    When I run ./dtcw publishToConfluence
+    Then the page of the removed section is deleted
+    And the pages of the other sections keep their ids
+
+  Scenario: Pages written by hand stay (BR-3.3)
+    Given deleteOrphanedPages is true
+    And a page without the docToolchain marker lies below the ancestor
+    When I run ./dtcw publishToConfluence
+    Then that page still exists
+
+  Scenario: An empty document deletes nothing (BR-3.4)
+    Given deleteOrphanedPages is true
+    And the HTML input yields no page
+    When I run ./dtcw publishToConfluence
+    Then no page below the ancestor is deleted
+
+  Scenario: A renamed chapter keeps its subpages (BR-3.5)
+    Given subpagesForSections is 2
+    And chapter A with subpage A1 was published below the ancestor
+    When chapter A is renamed to B and I run ./dtcw publishToConfluence
+    Then A1 keeps its id and lies below B
 ----
 
 === UC-4: Export Jira Issues

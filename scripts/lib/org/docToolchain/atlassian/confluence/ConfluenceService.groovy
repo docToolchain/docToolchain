@@ -48,6 +48,39 @@ class ConfluenceService {
         return keywords
     }
 
+    /**
+     * True if a page body carries the hash placeholder that
+     * Asciidoc2ConfluenceTask.generateAndAttachToC writes into every page it publishes.
+     * Pages written by hand carry none.
+     */
+    static boolean isPublishedByDocToolchain(String storageBody) {
+        storageBody != null && (storageBody =~ /hash: #[^#]+#/).find()
+    }
+
+    /** UC-3 BR-3.3: the pages below an ancestor that this run did not publish. */
+    static List<Map> findUnpublishedPages(Map pagesBelowAncestor, Set<String> publishedIds) {
+        pagesBelowAncestor.values().findAll { !publishedIds.contains(it.id?.toString()) } as List
+    }
+
+    /**
+     * UC-3 BR-3.2/BR-3.3 (#512): deletes the pages below the ancestor that docToolchain
+     * published earlier but not in this run, e.g. after a section was renamed or removed.
+     * Pages without the docToolchain marker stay. Returns the deleted pages.
+     */
+    List<Map> deleteOrphanedPages(ConfluenceClient confluenceClient, String ancestorId, Set<String> publishedIds, Integer pageLimit) {
+        def pagesBelowAncestor = confluenceClient.fetchPagesByAncestorId([ancestorId], pageLimit)
+        def orphans = findUnpublishedPages(pagesBelowAncestor, publishedIds).findAll { page ->
+            def fullPage = confluenceClient.retrieveFullPageById(page.id as String)
+            isPublishedByDocToolchain(fullPage?.body?.storage?.value?.toString())
+        }
+        orphans.each { page ->
+            confluenceClient.deletePage(page.id as String)
+            println "> deleted orphaned page: ${page.title} (${page.id})"
+        }
+        println "${orphans.size()} orphaned page(s) deleted below ancestor ${ancestorId}"
+        return orphans
+    }
+
     def wipeConfluenceSpace(ConfluenceClient confluenceClient) {
         String spaceKey = configService.getConfigProperty('confluence.spaceKey')
         def allPages = confluenceClient.fetchPagesBySpaceKey(spaceKey, 100)
