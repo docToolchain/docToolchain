@@ -102,7 +102,7 @@ Statuses follow Nygard values (Proposed / Accepted / Superseded / Deprecated). `
 
 |ADR-20
 |Human Review Follows the Risk Tier — No Approval Gate on Every PR
-|Accepted — Entire setting pending
+|Accepted
 
 |ADR-TBD-1
 |Confluence API Version Strategy
