@@ -17,10 +17,10 @@ Human ↔ human::
 A shared structure makes architecture understandable and easy to navigate.
 Example: arc42 and req42 as templates, built to HTML, PDF, a microsite or Confluence.
 
-LLM → human::
-The LLM writes in this same structure.
-Humans read familiar chapters instead of free text and judge the result on the rendered product.
-Examples: hints for agents in `AGENTS.md`, feedback directly on the rendered page.
+Human ↔ LLM::
+The human states the purpose: requirements, quality goals and the checks that guard them.
+The LLM writes in this same structure, so humans read familiar chapters instead of free text and judge the result on the rendered product.
+Examples: req42 for requirements, hints for agents in `AGENTS.md`, feedback directly on the rendered page.
 
 LLM ↔ LLM::
 A project built to be read by machines spares the next agent the guesswork.
