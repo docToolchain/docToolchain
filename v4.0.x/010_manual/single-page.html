@@ -353,26 +353,32 @@
 <li><a href="#_environment_variables">1.6.6. Environment Variables</a></li>
 </ul>
 </li>
-<li><a href="#_features">1.7. Features</a>
+<li><a href="#_migrate_from_v3_to_v4">1.7. Migrate from v3 to v4</a>
 <ul class="sectlevel3">
-<li><a href="#_fast_startup">1.7.1. Fast Startup</a></li>
-<li><a href="#_no_ruby_required">1.7.2. No Ruby Required</a></li>
-<li><a href="#_multiple_output_formats">1.7.3. Multiple Output Formats</a></li>
-<li><a href="#_multiple_markup_formats">1.7.4. Multiple Markup Formats</a></li>
-<li><a href="#_diagram_support">1.7.5. Diagram Support</a></li>
-<li><a href="#_math_formulas_stem">1.7.6. Math &amp; Formulas (STEM)</a></li>
-<li><a href="#_confluence_publishing">1.7.7. Confluence Publishing</a></li>
-<li><a href="#_cross_platform">1.7.8. Cross-Platform</a></li>
-<li><a href="#_template_support">1.7.9. Template Support</a></li>
-<li><a href="#_cicd_ready">1.7.10. CI/CD Ready</a></li>
+<li><a href="#_status_of_every_v3_task">1.7.1. Status of every v3 task</a></li>
+<li><a href="#_new_in_v4">1.7.2. New in v4</a></li>
 </ul>
 </li>
-<li><a href="#custom-tasks">1.8. Extending docToolchain: Custom Tasks and Monkey-Patching</a>
+<li><a href="#_features">1.8. Features</a>
 <ul class="sectlevel3">
-<li><a href="#_how_task_resolution_works">1.8.1. How task resolution works</a></li>
-<li><a href="#_adding_a_custom_task">1.8.2. Adding a custom task</a></li>
-<li><a href="#_monkey_patching_an_installed_task">1.8.3. Monkey-patching an installed task</a></li>
-<li><a href="#_security_note">1.8.4. Security note</a></li>
+<li><a href="#_fast_startup">1.8.1. Fast Startup</a></li>
+<li><a href="#_no_ruby_required">1.8.2. No Ruby Required</a></li>
+<li><a href="#_multiple_output_formats">1.8.3. Multiple Output Formats</a></li>
+<li><a href="#_multiple_markup_formats">1.8.4. Multiple Markup Formats</a></li>
+<li><a href="#_diagram_support">1.8.5. Diagram Support</a></li>
+<li><a href="#_math_formulas_stem">1.8.6. Math &amp; Formulas (STEM)</a></li>
+<li><a href="#_confluence_publishing">1.8.7. Confluence Publishing</a></li>
+<li><a href="#_cross_platform">1.8.8. Cross-Platform</a></li>
+<li><a href="#_template_support">1.8.9. Template Support</a></li>
+<li><a href="#_cicd_ready">1.8.10. CI/CD Ready</a></li>
+</ul>
+</li>
+<li><a href="#custom-tasks">1.9. Extending docToolchain: Custom Tasks and Monkey-Patching</a>
+<ul class="sectlevel3">
+<li><a href="#_how_task_resolution_works">1.9.1. How task resolution works</a></li>
+<li><a href="#_adding_a_custom_task">1.9.2. Adding a custom task</a></li>
+<li><a href="#_monkey_patching_an_installed_task">1.9.3. Monkey-patching an installed task</a></li>
+<li><a href="#_security_note">1.9.4. Security note</a></li>
 </ul>
 </li>
 </ul>
@@ -888,33 +894,390 @@ TEAM=MY_TEAM</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_features">1.7. Features</h3>
+<h3 id="_migrate_from_v3_to_v4">1.7. Migrate from v3 to v4</h3>
+<div class="paragraph">
+<p>docToolchain v4 runs its tasks as Groovy scripts on the JVM, without Gradle.
+Every v3 task therefore had to be reviewed: it is ported, replaced or removed with a stated reason.
+This page lists every v3 task and its v4 status, as of December 2026.</p>
+</div>
+<div class="paragraph">
+<p>You still call a task the same way, now through <code>dtcw4</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="bash">./dtcw4 local generateHTML</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Run <code>./dtcw4 tasks</code> to list the tasks of your installation, including your project&#8217;s own tasks (see <a href="#">custom tasks</a>).</p>
+</div>
+<div class="sect3">
+<h4 id="_status_of_every_v3_task">1.7.1. Status of every v3 task</h4>
+<div class="hdlist">
+<table>
+<tr>
+<td class="hdlist1">
+Ported
+</td>
+<td class="hdlist2">
+<p>A v4 task with the same name exists.</p>
+</td>
+</tr>
+<tr>
+<td class="hdlist1">
+Replaced
+</td>
+<td class="hdlist2">
+<p>Another v4 mechanism does the job.</p>
+</td>
+</tr>
+<tr>
+<td class="hdlist1">
+Planned
+</td>
+<td class="hdlist2">
+<p>A port is tracked in an issue.</p>
+</td>
+</tr>
+<tr>
+<td class="hdlist1">
+Under evaluation
+</td>
+<td class="hdlist2">
+<p>An issue asks whether and how to port it.</p>
+</td>
+</tr>
+<tr>
+<td class="hdlist1">
+Removed
+</td>
+<td class="hdlist2">
+<p>The task has no v4 counterpart, for the reason given.</p>
+</td>
+</tr>
+<tr>
+<td class="hdlist1">
+Open
+</td>
+<td class="hdlist2">
+<p>Not decided yet. Comments on the linked issue are welcome.</p>
+</td>
+</tr>
+</table>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 16.6666%;">
+<col style="width: 50%;">
+<col style="width: 8.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">v3 task</th>
+<th class="tableblock halign-left valign-top">Status</th>
+<th class="tableblock halign-left valign-top">v4 counterpart or reason</th>
+<th class="tableblock halign-left valign-top">Issue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generateHTML</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#"><code>generateHTML</code></a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generatePDF</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#"><code>generatePDF</code></a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generateSite</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#"><code>generateSite</code></a>. jBake is replaced by a built-in site generator; jBake headers still work.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>publishToConfluence</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#"><code>publishToConfluence</code></a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportExcel</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#"><code>exportExcel</code></a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportPPT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#"><code>exportPPT</code></a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>downloadTemplate</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#"><code>downloadTemplate</code></a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>copyThemes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../015_tasks/03_task_copyThemes.html"><code>copyThemes</code></a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>createTask</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#"><code>createTask</code></a></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>customTask</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Replaced</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Project-local tasks: a Groovy script with the <code>// @task</code> marker in your project&#8217;s <code>scripts/</code> folder (<a href="#">custom tasks</a>).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1666">#1666</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>install</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Replaced</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./dtcw4 local install doctoolchain</code>. The v3 task only printed "docToolchain is installed".</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generateDocbook</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Planned</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Port as the bridge to pandoc and Word.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1646">#1646</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportOpenApi</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Planned</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Re-implementation, with options on the command line.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1648">#1648</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generateDeck</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Under evaluation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Modern slide tooling is evaluated before a port.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1645">#1645</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generateContent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Under evaluation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rethought as part of AI-assisted authoring. The v3 task called the OpenAI API.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1602">#1602</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>previewSite</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Under evaluation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not ported yet. Until then, open <code>build/microsite/output/index.html</code>, which <code>generateSite</code> names at the end of its run.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dependencyUpdates</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Removed (proposed)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">It ran the Gradle versions plugin, and v4 has no Gradle at runtime (ADR-3). docToolchain&#8217;s own dependencies are scanned by Trivy in CI (ADR-11).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>convertToDocx</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Needs pandoc and the DocBook output of <code>generateDocbook</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>convertToEpub</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Needs pandoc and the DocBook output of <code>generateDocbook</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>createReferenceDoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Helper for <code>convertToDocx</code>; follows its decision.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>htmlSanityCheck</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Was a Gradle plugin; v4 needs another way to run the checker.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportJiraIssues</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The logic exists in <code>core/</code> but has no v4 script. The Jira API the v3 task uses answers 410 Gone.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1525">#1525</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportJiraSprintChangelog</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The logic exists in <code>core/</code> but has no v4 script.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>verifyConfluenceApiAccess</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The logic exists in <code>core/</code> but has no v4 script.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>wipeConfluenceSpace</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The logic exists in <code>core/</code> but has no v4 script.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportConfluence</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The helper scripts <code>confluenceToAsciiDoc.groovy</code> and <code>html2asciidoc.groovy</code> exist, but no task.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportMarkdown</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generateSite</code> renders Markdown pages directly; HTML and PDF output have no replacement.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportStructurizr</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Architecture diagrams as code now go through Bausteinsicht (ADR-15), which imports Structurizr DSL.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportEA</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Windows only (Enterprise Architect via COM).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportVisio</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Windows only (Visio via PowerShell).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportChangeLog</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportContributors</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exportMetrics</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>collectIncludes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fixEncoding</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>prependFilename</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>globalReferences</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>autobuildSite</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The v3 task ran <code>bin/autobuildSite.bash</code> (Linux only).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/docToolchain/docToolchain/issues/1733">#1733</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The v3 documentation also had a page for <code>exportDrawIo</code>. It was never a task: it described how to keep diagrams.net sources inside PNG files, and that workflow needs no task in v4 either.</p>
+</div>
+<div class="paragraph">
+<p>Some v3 tasks only served the Gradle build itself and had no user-facing purpose: <code>prepareDist</code>, <code>createDist</code>, <code>downloadDependencies</code>, <code>streamingExecute</code>, <code>copyImages</code> and <code>verifyPandoc</code>.
+They are gone with Gradle (ADR-3).</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_new_in_v4">1.7.2. New in v4</h4>
+<div class="paragraph">
+<p>These tasks have no v3 predecessor:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../015_tasks/03_task_lintAsciiDoc.html"><code>lintAsciiDoc</code></a> checks your AsciiDoc sources.</p>
+</li>
+<li>
+<p><a href="../015_tasks/03_task_installDacli.html"><code>installDacli</code></a> installs dacli, which gives LLM agents section-level access to your documentation.</p>
+</li>
+<li>
+<p><a href="../015_tasks/03_task_installBausteinsicht.html"><code>installBausteinsicht</code></a> installs Bausteinsicht for architecture models and diagrams.</p>
+</li>
+<li>
+<p><a href="../015_tasks/03_task_generateCICD.html"><code>generateCICD</code></a> creates a CI/CD pipeline for your documentation.</p>
+</li>
+<li>
+<p><a href="../015_tasks/03_task_copyLandingPage.html"><code>copyLandingPage</code></a> copies the microsite landing page into your project.</p>
+</li>
+<li>
+<p><a href="#"><code>copyTask</code></a> copies an installed task into your project, so you can change it.</p>
+</li>
+</ul>
+</div>
+<hr>
+<div style="page-break-after: always;"></div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_features">1.8. Features</h3>
 <div class="paragraph">
 <p>docToolchain v4 is a docs-as-code tool that generates professional documentation from AsciiDoc sources.</p>
 </div>
 <div class="sect3">
-<h4 id="_fast_startup">1.7.1. Fast Startup</h4>
+<h4 id="_fast_startup">1.8.1. Fast Startup</h4>
 <div class="paragraph">
 <p>Tasks run via direct JVM invocation — no Gradle daemon, no build system overhead.
 Typical startup time is 2-3 seconds.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_no_ruby_required">1.7.2. No Ruby Required</h4>
+<h4 id="_no_ruby_required">1.8.2. No Ruby Required</h4>
 <div class="paragraph">
 <p>v4 uses AsciidoctorJ (the Java port of AsciiDoctor) exclusively.
 No Ruby gems, no external <code>asciidoctor</code> CLI needed.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_multiple_output_formats">1.7.3. Multiple Output Formats</h4>
+<h4 id="_multiple_output_formats">1.8.3. Multiple Output Formats</h4>
 <div class="paragraph">
 <p>Generate HTML, PDF, or a full microsite from the same AsciiDoc sources.
 See the <a href="../015_tasks/03_tasks.html">Tasks</a> section for all available output formats.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_multiple_markup_formats">1.7.4. Multiple Markup Formats</h4>
+<h4 id="_multiple_markup_formats">1.8.4. Multiple Markup Formats</h4>
 <div class="paragraph">
 <p>The microsite renders more than AsciiDoc: Markdown and plain HTML work out of the
 box, and reStructuredText (<code>.rst</code>) is supported via a one-line converter entry.
@@ -923,14 +1286,14 @@ full list and how to enable <code>.rst</code>.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_diagram_support">1.7.5. Diagram Support</h4>
+<h4 id="_diagram_support">1.8.5. Diagram Support</h4>
 <div class="paragraph">
 <p>Built-in support for text-based diagrams via <a href="https://asciidoctor.org/docs/asciidoctor-diagram/">asciidoctor-diagram</a>:
 PlantUML, ditaa, Mermaid, and more.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_math_formulas_stem">1.7.6. Math &amp; Formulas (STEM)</h4>
+<h4 id="_math_formulas_stem">1.8.6. Math &amp; Formulas (STEM)</h4>
 <div class="paragraph">
 <p>docToolchain renders mathematical and scientific formulas (AsciiDoc
 <a href="https://docs.asciidoctor.org/asciidoc/latest/stem/">STEM</a> content).
@@ -989,27 +1352,27 @@ of loading it from a CDN — see the
 </div>
 </div>
 <div class="sect3">
-<h4 id="_confluence_publishing">1.7.7. Confluence Publishing</h4>
+<h4 id="_confluence_publishing">1.8.7. Confluence Publishing</h4>
 <div class="paragraph">
 <p>Publish your documentation directly to Confluence, keeping docs-as-code and Confluence in sync.
 Only changed pages are updated — no spam for page watchers.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_cross_platform">1.7.8. Cross-Platform</h4>
+<h4 id="_cross_platform">1.8.8. Cross-Platform</h4>
 <div class="paragraph">
 <p>All tasks work on Linux, macOS, and Windows.
 The <code>exportPPT</code> task uses Apache POI — no Windows-only dependencies.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_template_support">1.7.9. Template Support</h4>
+<h4 id="_template_support">1.8.9. Template Support</h4>
 <div class="paragraph">
 <p>Bootstrap your project with architecture templates like <a href="https://arc42.org">arc42</a> or <a href="https://req42.de">req42</a>.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_cicd_ready">1.7.10. CI/CD Ready</h4>
+<h4 id="_cicd_ready">1.8.10. CI/CD Ready</h4>
 <div class="paragraph">
 <p>Set <code>DTC_HEADLESS=true</code> for non-interactive mode.
 Works with GitHub Actions, GitLab CI, Jenkins, and any CI system with Java 17, 21 or 25.</p>
@@ -1019,7 +1382,7 @@ Works with GitHub Actions, GitLab CI, Jenkins, and any CI system with Java 17, 2
 </div>
 </div>
 <div class="sect2">
-<h3 id="custom-tasks">1.8. Extending docToolchain: Custom Tasks and Monkey-Patching</h3>
+<h3 id="custom-tasks">1.9. Extending docToolchain: Custom Tasks and Monkey-Patching</h3>
 <div class="paragraph">
 <p>docToolchain ships every task as a self-contained Groovy script. You can use the
 same mechanism in your own project — to <strong>add</strong> a task or to <strong>change</strong> one that
@@ -1041,7 +1404,7 @@ apply here.
 </table>
 </div>
 <div class="sect3">
-<h4 id="_how_task_resolution_works">1.8.1. How task resolution works</h4>
+<h4 id="_how_task_resolution_works">1.9.1. How task resolution works</h4>
 <div class="paragraph">
 <p>When you run <code>./dtcw &lt;task&gt;</code>, the wrapper looks for the task script in two
 places, <strong>the project first, the installation second</strong>:</p>
@@ -1083,7 +1446,7 @@ task).
 </div>
 </div>
 <div class="sect3">
-<h4 id="_adding_a_custom_task">1.8.2. Adding a custom task</h4>
+<h4 id="_adding_a_custom_task">1.9.2. Adding a custom task</h4>
 <div class="paragraph">
 <p>Create a skeleton with <code>createTask</code> and edit it:</p>
 </div>
@@ -1139,7 +1502,7 @@ println "inputPath is ${config.inputPath}"</code></pre>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_monkey_patching_an_installed_task">1.8.3. Monkey-patching an installed task</h4>
+<h4 id="_monkey_patching_an_installed_task">1.9.3. Monkey-patching an installed task</h4>
 <div class="paragraph">
 <p>To change what a shipped task does, copy it into your project and edit the copy:</p>
 </div>
@@ -1189,7 +1552,7 @@ upgrading docToolchain, re-copy the task if you want to pick up upstream changes
 </div>
 </div>
 <div class="sect3">
-<h4 id="_security_note">1.8.4. Security note</h4>
+<h4 id="_security_note">1.9.4. Security note</h4>
 <div class="paragraph">
 <p>Project tasks are Groovy code that runs with your privileges — the same trust
 level that <code>docToolchainConfig.groovy</code> already has, since it too is executable

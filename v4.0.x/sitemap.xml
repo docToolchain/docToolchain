@@ -142,12 +142,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/10_about/10_about-the-project.html</loc>
+    	<loc>https://localhost/10_about/20_what-is-doctoolchain.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/10_about/20_what-is-doctoolchain.html</loc>
+    	<loc>https://localhost/10_about/10_about-the-project.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -252,12 +252,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_copyLandingPage.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_installBausteinsicht.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_installBausteinsicht.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_copyLandingPage.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -297,12 +297,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_generatePDF.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_createTask.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_createTask.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_generatePDF.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -317,12 +317,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_exportExcel.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_installDacli.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_installDacli.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_exportExcel.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -352,12 +352,17 @@
     </url>
 
     <url>
-    	<loc>https://localhost/010_manual/010_introduction_and_goals.html</loc>
+    	<loc>https://localhost/010_manual/25_migrate_from_v3.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
     	<loc>https://localhost/010_manual/040_contributors.html</loc>
+    	<lastmod>2026-12-14</lastmod>
+    </url>
+
+    <url>
+    	<loc>https://localhost/010_manual/010_introduction_and_goals.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -377,12 +382,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/020_arc42.html</loc>
+    	<loc>https://localhost/020_tutorial/100_diagrams.net.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/100_diagrams.net.html</loc>
+    	<loc>https://localhost/020_tutorial/020_arc42.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -482,12 +487,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/ea/Activity_notes_issue1.html</loc>
+    	<loc>https://localhost/ea/Use_Cases_links.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/ea/Use_Cases_links.html</loc>
+    	<loc>https://localhost/ea/Activity_notes_issue1.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -517,12 +522,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/ea/Architect_notes.html</loc>
+    	<loc>https://localhost/ea/UseCases.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/ea/UseCases.html</loc>
+    	<loc>https://localhost/ea/Architect_notes.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
