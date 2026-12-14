@@ -1,10 +1,13 @@
 pluginManagement {
-    // Maven Central first: plugins' transitive dependencies resolve there
-    // directly, so a broken Plugin Portal redirect (#1414, 2026-12-14) no
-    // longer fails the build. Only plugin markers still come from the portal.
+    // Plugin Portal first, Maven Central as fallback. The portal hosts plugin
+    // markers and plugin artifacts and redirects everything else to Central.
+    // When that redirect breaks and the portal answers "not found" (#1414,
+    // 2026-12-14), Gradle moves on to Central. Central must not come first:
+    // it would be asked for every portal-only artifact, and a 429 from Central
+    // is an error, not "not found", so the lookup stops there.
     repositories {
-        mavenCentral()
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 
