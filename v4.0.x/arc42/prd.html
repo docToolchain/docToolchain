@@ -498,35 +498,36 @@ searching issues...
 <ul class="sectlevel1">
 <li><a href="#_doctoolchain_v4_product_requirements_document">docToolchain v4 — Product Requirements Document</a>
 <ul class="sectlevel2">
-<li><a href="#_problem_statement">.1. Problem Statement</a>
+<li><a href="#_vision">.1. Vision</a></li>
+<li><a href="#_problem_statement">.2. Problem Statement</a>
 <ul class="sectlevel3">
-<li><a href="#_problems_with_v3">.1.1. Problems with v3</a></li>
+<li><a href="#_problems_with_v3">.2.1. Problems with v3</a></li>
 </ul>
 </li>
-<li><a href="#_goals">.2. Goals</a>
+<li><a href="#_goals">.3. Goals</a>
 <ul class="sectlevel3">
-<li><a href="#_primary_goals">.2.1. Primary Goals</a></li>
-<li><a href="#_secondary_goals">.2.2. Secondary Goals</a></li>
-<li><a href="#_non_goals">.2.3. Non-Goals</a></li>
+<li><a href="#_primary_goals">.3.1. Primary Goals</a></li>
+<li><a href="#_secondary_goals">.3.2. Secondary Goals</a></li>
+<li><a href="#_non_goals">.3.3. Non-Goals</a></li>
 </ul>
 </li>
-<li><a href="#_personas">.3. Personas</a>
+<li><a href="#_personas">.4. Personas</a>
 <ul class="sectlevel3">
-<li><a href="#_ralf_documentation_author">.3.1. Ralf — Documentation Author</a></li>
-<li><a href="#_lena_llm_assisted_architect">.3.2. Lena — LLM-Assisted Architect</a></li>
-<li><a href="#_kai_open_source_contributor">.3.3. Kai — Open-Source Contributor</a></li>
-<li><a href="#_sarah_devops_engineer">.3.4. Sarah — DevOps Engineer</a></li>
+<li><a href="#_ralf_documentation_author">.4.1. Ralf — Documentation Author</a></li>
+<li><a href="#_lena_llm_assisted_architect">.4.2. Lena — LLM-Assisted Architect</a></li>
+<li><a href="#_kai_open_source_contributor">.4.3. Kai — Open-Source Contributor</a></li>
+<li><a href="#_sarah_devops_engineer">.4.4. Sarah — DevOps Engineer</a></li>
 </ul>
 </li>
-<li><a href="#_success_criteria">.4. Success Criteria</a></li>
-<li><a href="#_scope">.5. Scope</a>
+<li><a href="#_success_criteria">.5. Success Criteria</a></li>
+<li><a href="#_scope">.6. Scope</a>
 <ul class="sectlevel3">
-<li><a href="#_in_scope">.5.1. In Scope</a></li>
-<li><a href="#_out_of_scope">.5.2. Out of Scope</a></li>
+<li><a href="#_in_scope">.6.1. In Scope</a></li>
+<li><a href="#_out_of_scope">.6.2. Out of Scope</a></li>
 </ul>
 </li>
-<li><a href="#_risks">.6. Risks</a></li>
-<li><a href="#_timeline">.7. Timeline</a></li>
+<li><a href="#_risks">.7. Risks</a></li>
+<li><a href="#_timeline">.8. Timeline</a></li>
 </ul>
 </li>
 </ul>
@@ -563,14 +564,54 @@ searching issues...
 <h2 id="_doctoolchain_v4_product_requirements_document">docToolchain v4 — Product Requirements Document</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_problem_statement">.1. Problem Statement</h3>
+<h3 id="_vision">.1. Vision</h3>
+<div class="paragraph lead">
+<p>docToolchain helps humans and LLMs build better software architectures together and work with them, by improving communication about architecture: between humans, between humans and LLMs, and between LLMs.</p>
+</div>
+<div class="paragraph">
+<p>Architecture grows out of conversation.
+It used to be a conversation between humans.
+Today an LLM writes much of the documentation and the code, and another LLM reads them again.
+docToolchain improves each of these channels:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Human ↔ human</dt>
+<dd>
+<p>A shared structure makes architecture understandable and easy to navigate.
+Example: arc42 and req42 as templates, built to HTML, PDF, a microsite or Confluence.</p>
+</dd>
+<dt class="hdlist1">LLM → human</dt>
+<dd>
+<p>The LLM writes in this same structure.
+Humans read familiar chapters instead of free text and judge the result on the rendered product.
+Examples: hints for agents in <code>AGENTS.md</code>, feedback directly on the rendered page.</p>
+</dd>
+<dt class="hdlist1">LLM ↔ LLM</dt>
+<dd>
+<p>A project built to be read by machines spares the next agent the guesswork.
+Examples: stable IDs, section-level access, Semantic Anchors.</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>Good communication also means that the receiver can check whether the message is right.
+That is why checks belong to docToolchain: they tell humans and LLMs alike whether a result fits, without anyone reading every line.</p>
+</div>
+<div class="paragraph">
+<p>The approaches above are examples, not a closed list.
+A tool or artefact belongs to docToolchain if, through better communication, it leads to better architectures or to better work with them.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_problem_statement">.2. Problem Statement</h3>
 <div class="paragraph">
 <p>docToolchain v3 is a successful open-source docs-as-code tool used by teams worldwide.
 It generates multi-format documentation from AsciiDoc sources and publishes to platforms like Atlassian Confluence.
 However, v3 has accumulated significant architectural debt that blocks the next evolution of the tool.</p>
 </div>
 <div class="sect3">
-<h4 id="_problems_with_v3">.1.1. Problems with v3</h4>
+<h4 id="_problems_with_v3">.2.1. Problems with v3</h4>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 20%;">
@@ -620,9 +661,9 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 </div>
 </div>
 <div class="sect2">
-<h3 id="_goals">.2. Goals</h3>
+<h3 id="_goals">.3. Goals</h3>
 <div class="sect3">
-<h4 id="_primary_goals">.2.1. Primary Goals</h4>
+<h4 id="_primary_goals">.3.1. Primary Goals</h4>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
@@ -641,7 +682,7 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 </div>
 </div>
 <div class="sect3">
-<h4 id="_secondary_goals">.2.2. Secondary Goals</h4>
+<h4 id="_secondary_goals">.3.2. Secondary Goals</h4>
 <div class="olist arabic">
 <ol class="arabic" start="5">
 <li>
@@ -657,7 +698,7 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 </div>
 </div>
 <div class="sect3">
-<h4 id="_non_goals">.2.3. Non-Goals</h4>
+<h4 id="_non_goals">.3.3. Non-Goals</h4>
 <div class="ulist">
 <ul>
 <li>
@@ -680,34 +721,34 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 </div>
 </div>
 <div class="sect2">
-<h3 id="_personas">.3. Personas</h3>
+<h3 id="_personas">.4. Personas</h3>
 <div class="sect3">
-<h4 id="_ralf_documentation_author">.3.1. Ralf — Documentation Author</h4>
+<h4 id="_ralf_documentation_author">.4.1. Ralf — Documentation Author</h4>
 <div class="paragraph">
 <p>Ralf writes architecture documentation in AsciiDoc. He uses docToolchain daily to preview HTML output and publish to Confluence. He wants instant feedback — every second of startup delay disrupts his flow. He works on a MacBook with Apple Silicon and expects things to just work.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_lena_llm_assisted_architect">.3.2. Lena — LLM-Assisted Architect</h4>
+<h4 id="_lena_llm_assisted_architect">.4.2. Lena — LLM-Assisted Architect</h4>
 <div class="paragraph">
 <p>Lena uses Claude with daCLI to generate arc42 documentation. She asks the LLM to read specific sections, suggest improvements, and write new ADRs. She expects the LLM to navigate her 80-page documentation efficiently without reading every file. She uses LLM-Prompts for structured interaction and Bausteinsicht for architecture diagrams.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_kai_open_source_contributor">.3.3. Kai — Open-Source Contributor</h4>
+<h4 id="_kai_open_source_contributor">.4.3. Kai — Open-Source Contributor</h4>
 <div class="paragraph">
 <p>Kai wants to add an export feature to docToolchain. In v3, he gave up after struggling with Gradle&#8217;s build setup and the <code>core/</code> module compilation. In v4, he expects to create a single Groovy script, test it immediately, and submit a PR — without understanding build infrastructure.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_sarah_devops_engineer">.3.4. Sarah — DevOps Engineer</h4>
+<h4 id="_sarah_devops_engineer">.4.4. Sarah — DevOps Engineer</h4>
 <div class="paragraph">
 <p>Sarah integrates docToolchain into GitHub Actions. She needs headless execution, Docker support, and predictable exit codes. She wants faster CI pipelines — the 95-second Gradle first-run is her biggest pain point.</p>
 </div>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_success_criteria">.4. Success Criteria</h3>
+<h3 id="_success_criteria">.5. Success Criteria</h3>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 20%;">
@@ -761,9 +802,9 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 </table>
 </div>
 <div class="sect2">
-<h3 id="_scope">.5. Scope</h3>
+<h3 id="_scope">.6. Scope</h3>
 <div class="sect3">
-<h4 id="_in_scope">.5.1. In Scope</h4>
+<h4 id="_in_scope">.6.1. In Scope</h4>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 25%;">
@@ -812,7 +853,7 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 </table>
 </div>
 <div class="sect3">
-<h4 id="_out_of_scope">.5.2. Out of Scope</h4>
+<h4 id="_out_of_scope">.6.2. Out of Scope</h4>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 25%;">
@@ -850,7 +891,7 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 </div>
 </div>
 <div class="sect2">
-<h3 id="_risks">.6. Risks</h3>
+<h3 id="_risks">.7. Risks</h3>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 25%;">
@@ -889,7 +930,7 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 </table>
 </div>
 <div class="sect2">
-<h3 id="_timeline">.7. Timeline</h3>
+<h3 id="_timeline">.8. Timeline</h3>
 <div class="paragraph">
 <p>The v4 migration is structured in work packages, not calendar dates:</p>
 </div>
