@@ -142,17 +142,17 @@
     </url>
 
     <url>
-    	<loc>https://localhost/10_about/20_what-is-doctoolchain.html</loc>
-    	<lastmod>2026-12-14</lastmod>
-    </url>
-
-    <url>
     	<loc>https://localhost/10_about/10_about-the-project.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
     	<loc>https://localhost/10_about/30_community.html</loc>
+    	<lastmod>2026-12-14</lastmod>
+    </url>
+
+    <url>
+    	<loc>https://localhost/10_about/20_what-is-doctoolchain.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -167,12 +167,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/arc42/chapters/02_architecture_constraints.html</loc>
+    	<loc>https://localhost/arc42/chapters/05_building_block_view.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/arc42/chapters/05_building_block_view.html</loc>
+    	<loc>https://localhost/arc42/chapters/02_architecture_constraints.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -332,12 +332,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/010_manual/30_config.html</loc>
+    	<loc>https://localhost/010_manual/40_features.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/010_manual/40_features.html</loc>
+    	<loc>https://localhost/010_manual/30_config.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -382,12 +382,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/100_diagrams.net.html</loc>
+    	<loc>https://localhost/020_tutorial/020_arc42.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/020_arc42.html</loc>
+    	<loc>https://localhost/020_tutorial/100_diagrams.net.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
