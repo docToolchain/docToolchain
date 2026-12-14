@@ -41,6 +41,11 @@ include::20_install.adoc[leveloffset=+1]
 '''
 
 <<<
+include::25_migrate_from_v3.adoc[leveloffset=+1]
+
+'''
+
+<<<
 include::40_features.adoc[leveloffset=+1]
 
 '''
