@@ -328,8 +328,9 @@
 .dtc-l .navlink:hover { color:var(--ink) !important; }
 @media (max-width:860px){
   .dtc-l .hero-grid, .dtc-l .qs-grid { grid-template-columns:1fr !important; }
+  .dtc-l .hero-h1 { font-size:clamp(30px,9vw,52px) !important; }
   .dtc-l .pipe-grid { grid-template-columns:1fr 1fr !important; }
-  .dtc-l .feat-grid, .dtc-l .eco-grid { grid-template-columns:1fr !important; }
+  .dtc-l .feat-grid, .dtc-l .eco-grid, .dtc-l .chan-grid { grid-template-columns:1fr !important; }
 }
 @keyframes dtcblink { 0%,50%{opacity:1} 51%,100%{opacity:0} }
 </style>
@@ -341,13 +342,13 @@
     <div class="hero-grid" style="display:grid;grid-template-columns:1.06fr 0.94fr;gap:48px;align-items:center">
       <div>
         <div class="mono" style="font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:12px;margin-bottom:24px">
-          <span style="width:26px;height:1px;background:var(--accent);display:inline-block"></span>docs-as-code
+          <span style="width:26px;height:1px;background:var(--accent);display:inline-block"></span>docs-as-code for humans and LLMs
         </div>
-        <h1 class="sg" style="font-weight:700;font-size:clamp(40px,5.4vw,66px);line-height:1.03;letter-spacing:-0.025em;margin:0 0 22px;color:var(--ink)">
-          Your docs, as code &mdash;<br>from keystroke<br>to <span style="color:var(--accent)">publish.</span>
+        <h1 class="sg hero-h1" style="font-weight:700;font-size:clamp(30px,5vw,62px);line-height:1.03;letter-spacing:-0.025em;margin:0 0 22px;color:var(--ink)">
+          Better architecture,<br>built together by<br>humans and <span style="color:var(--accent)">LLMs.</span>
         </h1>
         <p style="font-size:18px;line-height:1.6;color:var(--muted);max-width:480px;margin:0 0 32px">
-          docToolchain v4 runs directly on the JVM &mdash; no Gradle, no daemon, startup in <strong style="color:var(--ink);font-weight:600">2&ndash;3 seconds</strong>. One wrapper script, one config file, powerful output.
+          docToolchain improves how architecture is communicated: between people, between people and LLMs, and between LLMs. Docs as code, from keystroke to <strong style="color:var(--ink);font-weight:600">publish</strong>.
         </p>
         <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:38px">
           <a class="cta mono" href="010_manual/20_install.html" style="display:inline-flex;align-items:center;gap:9px;background:var(--accent);color:#fff;font-size:14px;font-weight:500;padding:15px 26px;border-radius:8px;transition:transform .15s,filter .2s">Get Started <span style="font-size:15px">&rarr;</span></a>
@@ -379,6 +380,41 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- ===== CHANNELS (vision: three ways architecture is communicated) ===== -->
+  <section id="channels" style="border-top:1px solid var(--line);max-width:1200px;margin:0 auto;padding:72px 24px 76px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:42px">
+      <div style="max-width:600px">
+        <div class="mono" style="font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:16px">Why docToolchain</div>
+        <h2 class="sg" style="font-weight:600;font-size:clamp(28px,3.4vw,40px);letter-spacing:-0.02em;line-height:1.08;margin:0;color:var(--ink)">Architecture grows out of conversation</h2>
+      </div>
+      <p class="mono" style="font-size:13px;color:var(--muted);max-width:320px;margin:0;line-height:1.7">Today an LLM writes much of the documentation, and another LLM reads it again. docToolchain improves each of these conversations.</p>
+    </div>
+    <div class="chan-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      <a class="ecocard" href="015_tasks/03_task_downloadTemplate.html" style="display:block;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:26px 24px 22px;transition:transform .15s ease,border-color .15s ease">
+        <div class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px">human &harr; human</div>
+        <h3 class="sg" style="font-weight:600;font-size:21px;letter-spacing:-0.01em;margin:0 0 10px;color:var(--ink)">A structure everyone knows</h3>
+        <p style="font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 18px">arc42 and req42 give architecture the same chapters in every project. docToolchain builds them to HTML, PDF, a microsite or Confluence.</p>
+        <span class="mono" style="font-size:12.5px;color:var(--ink)">downloadTemplate &rarr;</span>
+      </a>
+      <a class="ecocard" href="015_tasks/03_task_installBausteinsicht.html" style="display:block;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:26px 24px 22px;transition:transform .15s ease,border-color .15s ease">
+        <div class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px">LLM &rarr; human</div>
+        <h3 class="sg" style="font-weight:600;font-size:21px;letter-spacing:-0.01em;margin:0 0 10px;color:var(--ink)">Generated, yet familiar</h3>
+        <p style="font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 18px">The LLM writes into the chapters and models you already read. With Bausteinsicht it edits the architecture model, and you review the draw.io diagram.</p>
+        <span class="mono" style="font-size:12.5px;color:var(--ink)">installBausteinsicht &rarr;</span>
+      </a>
+      <a class="ecocard" href="015_tasks/03_task_installDacli.html" style="display:block;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:26px 24px 22px;transition:transform .15s ease,border-color .15s ease">
+        <div class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px">LLM &harr; LLM</div>
+        <h3 class="sg" style="font-weight:600;font-size:21px;letter-spacing:-0.01em;margin:0 0 10px;color:var(--ink)">Ready for the next agent</h3>
+        <p style="font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 18px">dacli gives agents section-level access to large documentation, and <span class="mono" style="font-size:13px;color:var(--ink)">AGENTS.md</span> tells them which tools exist. The next agent reads instead of guessing.</p>
+        <span class="mono" style="font-size:12.5px;color:var(--ink)">installDacli &rarr;</span>
+      </a>
+    </div>
+    <p style="font-size:14px;line-height:1.6;color:var(--muted);margin:26px 0 0;max-width:760px">
+      <strong style="color:var(--ink);font-weight:600">Checks tell the receiver whether the message is right.</strong>
+      <a class="lnk" href="015_tasks/03_task_lintAsciiDoc.html" style="color:var(--accent)"><span class="mono" style="font-size:13.5px">lintAsciiDoc</span></a> catches broken AsciiDoc before anyone reads it, human or LLM.
+    </p>
   </section>
 
   <!-- ===== PIPELINE ===== -->

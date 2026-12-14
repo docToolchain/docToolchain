@@ -142,12 +142,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/10_about/10_about-the-project.html</loc>
+    	<loc>https://localhost/10_about/20_what-is-doctoolchain.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/10_about/20_what-is-doctoolchain.html</loc>
+    	<loc>https://localhost/10_about/10_about-the-project.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -257,12 +257,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_installBausteinsicht.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_publishToConfluence.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_publishToConfluence.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_installBausteinsicht.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -282,12 +282,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_copyThemes.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_exportPPT.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/015_tasks/03_task_exportPPT.html</loc>
+    	<loc>https://localhost/015_tasks/03_task_copyThemes.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -332,12 +332,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/010_manual/30_config.html</loc>
+    	<loc>https://localhost/010_manual/40_features.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/010_manual/40_features.html</loc>
+    	<loc>https://localhost/010_manual/30_config.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -377,12 +377,12 @@
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/020_arc42.html</loc>
+    	<loc>https://localhost/020_tutorial/100_diagrams.net.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
-    	<loc>https://localhost/020_tutorial/100_diagrams.net.html</loc>
+    	<loc>https://localhost/020_tutorial/020_arc42.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
@@ -482,17 +482,17 @@
     </url>
 
     <url>
-    	<loc>https://localhost/ea/Activity_notes_issue1.html</loc>
-    	<lastmod>2026-12-14</lastmod>
-    </url>
-
-    <url>
     	<loc>https://localhost/ea/issue1.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
     <url>
     	<loc>https://localhost/ea/Use_Cases_links.html</loc>
+    	<lastmod>2026-12-14</lastmod>
+    </url>
+
+    <url>
+    	<loc>https://localhost/ea/Activity_notes_issue1.html</loc>
     	<lastmod>2026-12-14</lastmod>
     </url>
 
