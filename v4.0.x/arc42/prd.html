@@ -517,6 +517,8 @@ searching issues...
 <li><a href="#_lena_llm_assisted_architect">.4.2. Lena — LLM-Assisted Architect</a></li>
 <li><a href="#_kai_open_source_contributor">.4.3. Kai — Open-Source Contributor</a></li>
 <li><a href="#_sarah_devops_engineer">.4.4. Sarah — DevOps Engineer</a></li>
+<li><a href="#_mia_architecture_reader">.4.5. Mia — Architecture Reader</a></li>
+<li><a href="#_the_coding_agent_llm_reader_and_writer">.4.6. The Coding Agent — LLM Reader and Writer</a></li>
 </ul>
 </li>
 <li><a href="#_success_criteria">.5. Success Criteria</a></li>
@@ -601,6 +603,22 @@ That is why checks belong to docToolchain: they tell humans and LLMs alike wheth
 <div class="paragraph">
 <p>The approaches above are examples, not a closed list.
 A tool or artefact belongs to docToolchain if, through better communication, it leads to better architectures or to better work with them.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>This PRD covers the v4 migration: the platform the vision builds on.
+It does not specify docToolchain&#8217;s existing functionality again, and it does not specify new features.
+A new feature is measured against the vision and gets its own specification.</p>
+</div>
+</td>
+</tr>
+</table>
 </div>
 </div>
 <div class="sect2">
@@ -692,7 +710,7 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 <p><strong>Modern documentation UI</strong>: Phase 1 — clean, responsive design with dark mode and search. Phase 2 (future) — LLM-augmented UI.</p>
 </li>
 <li>
-<p><strong>Maintain all existing features</strong>: All v3 scripts remain available. No functionality removed.</p>
+<p><strong>Review every v3 task</strong>: Each v3 task is ported, replaced or removed with a stated reason. The criterion in the vision is the yardstick. The result is a migration list: every v3 task with its v4 counterpart, or "removed, because …".</p>
 </li>
 </ol>
 </div>
@@ -744,6 +762,18 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 <h4 id="_sarah_devops_engineer">.4.4. Sarah — DevOps Engineer</h4>
 <div class="paragraph">
 <p>Sarah integrates docToolchain into GitHub Actions. She needs headless execution, Docker support, and predictable exit codes. She wants faster CI pipelines — the 95-second Gradle first-run is her biggest pain point.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_mia_architecture_reader">.4.5. Mia — Architecture Reader</h4>
+<div class="paragraph">
+<p>Almost everyone on a project reads the architecture: developers before they change code, testers looking for quality goals, product owners checking a decision, operators looking for the deployment view, auditors checking compliance. Mia is any of them. She rarely writes. She opens the microsite or the Confluence page, searches for one answer and wants to trust that it is current. She does not care how docToolchain works, only that the published documentation is complete and its links work.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_the_coding_agent_llm_reader_and_writer">.4.6. The Coding Agent — LLM Reader and Writer</h4>
+<div class="paragraph">
+<p>The agent is an LLM working in the repository, for example Claude Code, Copilot or Codex. Before it changes code, it reads the relevant architecture: quality goals, building blocks, decisions. After the change, it updates the documentation and runs the checks. It cannot ask a colleague what a section means. It needs a predictable structure, machine-readable output, exit codes that tell the truth, and hints in <code>AGENTS.md</code> about which tools exist. It reads the same chapters as Mia, but section by section instead of page by page.</p>
 </div>
 </div>
 </div>
@@ -847,7 +877,7 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Documentation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Updated arc42 architecture documentation (already in progress). Migration guide from v3 to v4.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Updated arc42 architecture documentation (already in progress). Migration guide from v3 to v4, including the migration list of goal 7.</p></td>
 </tr>
 </tbody>
 </table>
@@ -875,8 +905,8 @@ However, v3 has accumulated significant architectural debt that blocks the next 
 <td class="tableblock halign-left valign-top"><p class="tableblock">Real-world usage shows users call tasks individually. No implicit dependencies.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">New export scripts</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">v4 focuses on architecture migration, not new features. Existing scripts are ported unchanged.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">New features</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not specified in this PRD. A new feature is measured against the vision and specified on its own.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">LLM-augmented UI (Phase 2)</p></td>
