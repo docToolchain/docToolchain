@@ -114,6 +114,31 @@ If you are restricted and can't create new spaces, you can use `pagePrefix`/`pag
 
 Set an optional comment for the new page version in Confluence.
 
+*deleteOrphanedPages*
+
+*_This feature is available for docToolchain >= 4.0 only_*
+
+When you rename or remove a section, its old page stays in Confluence.
+Set `deleteOrphanedPages = true` and docToolchain deletes such pages after each publish, so you no longer need to run `wipeConfluenceSpace` first.
+Unchanged pages keep their ID, comments and history.
+The option is `false` by default.
+
+docToolchain deletes a page only if all of the following holds:
+
+* It lies below the `ancestorId` of an input. Inputs without `ancestorId` are not cleaned up, and the rest of the space is never touched.
+* docToolchain published it, which it recognizes by a hidden hash in the page body. Pages written by hand stay.
+* This run did not publish it.
+* This run published at least one page below that ancestor. An empty or broken HTML file therefore deletes nothing.
+
+[WARNING]
+====
+Give each documentation its own `ancestorId`.
+If two configurations publish below the same ancestor, each run deletes the pages of the other.
+====
+
+A page whose parent section changed, for example after you renamed a chapter, is moved to its new parent instead of failing the publish.
+This applies when every input has an `ancestorId`, set per input or globally, with or without `deleteOrphanedPages`.
+
 *credentials*
 
 For security reasons it is highly recommended to store your credentials in a separate file outside the Git repository, such as in your Home folder.

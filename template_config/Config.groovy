@@ -329,6 +329,11 @@ confluence.with {
     // the comment used for the page version
     pageVersionComment = ''
 
+    // if true, pages below an input's ancestorId that docToolchain published earlier
+    // but not in this run (e.g. after a section was renamed or removed) are deleted.
+    // Pages written by hand and pages outside the ancestor stay. Default is false.
+    // deleteOrphanedPages = false
+
     /*
     WARNING: It is strongly recommended to store credentials securely instead of committing plain text values to your git repository!!!
 
