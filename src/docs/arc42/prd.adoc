@@ -3,6 +3,35 @@
 :toclevels: 3
 :sectnums:
 
+== Vision
+
+[.lead]
+docToolchain helps humans and LLMs build better software architectures together and work with them, by improving communication about architecture: between humans, between humans and LLMs, and between LLMs.
+
+Architecture grows out of conversation.
+It used to be a conversation between humans.
+Today an LLM writes much of the documentation and the code, and another LLM reads them again.
+docToolchain improves each of these channels:
+
+Human ↔ human::
+A shared structure makes architecture understandable and easy to navigate.
+Example: arc42 and req42 as templates, built to HTML, PDF, a microsite or Confluence.
+
+LLM → human::
+The LLM writes in this same structure.
+Humans read familiar chapters instead of free text and judge the result on the rendered product.
+Examples: hints for agents in `AGENTS.md`, feedback directly on the rendered page.
+
+LLM ↔ LLM::
+A project built to be read by machines spares the next agent the guesswork.
+Examples: stable IDs, section-level access, Semantic Anchors.
+
+Good communication also means that the receiver can check whether the message is right.
+That is why checks belong to docToolchain: they tell humans and LLMs alike whether a result fits, without anyone reading every line.
+
+The approaches above are examples, not a closed list.
+A tool or artefact belongs to docToolchain if, through better communication, it leads to better architectures or to better work with them.
+
 == Problem Statement
 
 docToolchain v3 is a successful open-source docs-as-code tool used by teams worldwide.
