@@ -16,6 +16,16 @@ include 'api'
 include 'services:webservice'
 */
 
+pluginManagement {
+    // Maven Central first: plugins' transitive dependencies resolve there
+    // directly, so a broken Plugin Portal redirect (#1414, 2026-12-14) no
+    // longer fails the build. Only plugin markers still come from the portal.
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
 rootProject.name = 'docToolchain'
 
 dependencyResolutionManagement {
