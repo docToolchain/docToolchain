@@ -55,6 +55,10 @@ class Asciidoc2ConfluenceTask extends DocToolchainTask {
     private confluenceSubpagesForSections
     private confluencePagePrefix
     private confluencePageSuffix
+    // true when allPages holds only the pages below the configured ancestors
+    private boolean pagesScopedToAncestors = false
+    // UC-3 BR-3.4: ids of the pages this run published, per ancestor
+    private Map<String, Set<String>> publishedPageIdsByAncestor = [:]
 
     static Asciidoc2ConfluenceTask From(ConfigObject config, String docDir) {
         return new Asciidoc2ConfluenceTask(config, docDir)
@@ -166,12 +170,13 @@ class Asciidoc2ConfluenceTask extends DocToolchainTask {
             def checkSpace = false
             int pageLimit = config.confluence.pageLimit ? config.confluence.pageLimit : 100
             config.confluence.input.each { input ->
-                if (!input.ancestorId) {
+                def ancestorId = input.ancestorId ?: config.confluence.ancestorId
+                if (!ancestorId) {
                     // if one ancestorId is missing we should scan the whole space
                     checkSpace = true;
                     return
                 }
-                pageIds.add(input.ancestorId)
+                pageIds.add(ancestorId.toString())
             }
             println (".")
 
@@ -180,6 +185,7 @@ class Asciidoc2ConfluenceTask extends DocToolchainTask {
             } else {
                 allPages = confluenceClient.fetchPagesByAncestorId(pageIds, pageLimit)
             }
+            pagesScopedToAncestors = !checkSpace
             println("${allPages.size()} pages retrieved")
             allPages
         }
@@ -528,16 +534,18 @@ class Asciidoc2ConfluenceTask extends DocToolchainTask {
         def pages = retrieveAllPages(confluenceSpaceKey)
         // println "Suche nach vorhandener Seite: " + pageTitle
         Map existingPage = pages[realTitleLC]
-        def page
+        def page = null
+        boolean moved = false
 
         if (existingPage) {
             if (hasRequestedParent(existingPage, parentId)) {
                 page = retrieveFullPage(existingPage.id as String)
-            } else {
-                page = null
+            } else if (pagesScopedToAncestors) {
+                // UC-3 BR-3.5: the page already lives below a configured ancestor,
+                // only its parent section changed. Move it instead of failing.
+                page = retrieveFullPage(existingPage.id as String)
+                moved = true
             }
-        } else {
-            page = null
         }
         // println "Gefunden: " + page.id + " Titel: " + page.title
 
@@ -553,7 +561,7 @@ class Asciidoc2ConfluenceTask extends DocToolchainTask {
             // println "remoteHash: " + remoteHash
             // println "localHash:  " + localHash
 
-            if (remoteHash == localHash) {
+            if (remoteHash == localHash && !moved) {
                 println "page hasn't changed!"
                 deferredUpload.each {
                     uploadAttachment(page?.id, it[1], it[2], it[3])
@@ -576,7 +584,8 @@ class Asciidoc2ConfluenceTask extends DocToolchainTask {
                     config.confluence.pageVersionComment ?: '',
                     parentId
                 )
-                println "> updated page "+page.id
+                println((moved ? "> moved page " : "> updated page ") + page.id)
+                existingPage.parentId = parentId
                 deferredUpload.each {
                     uploadAttachment(page.id, it[1], it[2], it[3])
                 }
@@ -626,15 +635,33 @@ class Asciidoc2ConfluenceTask extends DocToolchainTask {
         anchors
     }
 
-    def pushPages(pages, anchors, pageAnchors, labels) {
+    def pushPages(pages, anchors, pageAnchors, labels, Set<String> publishedIds) {
         pages.each { page ->
             page.title = page.title.trim()
             println page.title
             def id = pushToConfluence page.title, page.body, page.parent, anchors, pageAnchors, labels
+            if (id) {
+                publishedIds << id.toString()
+            }
             page.children*.parent = id
-            // println "Push children von id " + id
-            pushPages page.children, anchors, pageAnchors, labels
-            // println "Ende Push children von id " + id
+            pushPages page.children, anchors, pageAnchors, labels, publishedIds
+        }
+    }
+
+    /** UC-3 BR-3.1: removal of orphaned pages is off unless configured. */
+    private boolean deleteOrphanedPagesEnabled() {
+        String.valueOf(config.confluence.deleteOrphanedPages) == 'true'
+    }
+
+    /** UC-3 BR-3.2 to BR-3.4: runs after every input is published. */
+    private void deleteOrphanedPages() {
+        int pageLimit = config.confluence.pageLimit ? config.confluence.pageLimit : 100
+        publishedPageIdsByAncestor.each { String ancestorId, Set<String> publishedIds ->
+            if (publishedIds.isEmpty()) {
+                println "WARNING: no page was published below ancestor ${ancestorId}, so no orphaned page is deleted there."
+                return
+            }
+            confluenceService.deleteOrphanedPages(confluenceClient, ancestorId, publishedIds, pageLimit)
         }
     }
 
@@ -810,13 +837,22 @@ class Asciidoc2ConfluenceTask extends DocToolchainTask {
                 //pages.each { page ->
                 //    println "$page"
                 //}
-                pushPages pages, anchors, pageAnchors, keywords
+                Set<String> publishedIds = new LinkedHashSet<String>()
+                pushPages pages, anchors, pageAnchors, keywords, publishedIds
+                if (parentId) {
+                    publishedPageIdsByAncestor.computeIfAbsent(parentId.toString()) { new LinkedHashSet<String>() }.addAll(publishedIds)
+                } else if (deleteOrphanedPagesEnabled()) {
+                    println "WARNING: ${input.file} has no ancestorId, so no orphaned page is deleted for it."
+                }
                 if (parentId) {
                     println "published to ${config.confluence.api - "rest/api/"}/spaces/${confluenceSpaceKey}/pages/${parentId}"
                 } else {
                     println "published to ${config.confluence.api - "rest/api/"}/spaces/${confluenceSpaceKey}"
                 }
             }
+        }
+        if (deleteOrphanedPagesEnabled()) {
+            deleteOrphanedPages()
         }
     }
 }
