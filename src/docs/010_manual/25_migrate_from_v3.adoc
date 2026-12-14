@@ -1,0 +1,95 @@
+:filename: 010_manual/25_migrate_from_v3.adoc
+:icons: font
+:dtc-issue: https://github.com/docToolchain/docToolchain/issues/
+
+= Migrate from v3 to v4
+
+include::../_feedback.adoc[]
+
+docToolchain v4 runs its tasks as Groovy scripts on the JVM, without Gradle.
+Every v3 task therefore had to be reviewed: it is ported, replaced or removed with a stated reason.
+This page lists every v3 task and its v4 status, as of December 2026.
+
+You still call a task the same way, now through `dtcw4`:
+
+[source,bash]
+----
+./dtcw4 local generateHTML
+----
+
+Run `./dtcw4 tasks` to list the tasks of your installation, including your project's own tasks (see xref:45_custom_tasks.adoc[custom tasks]).
+
+== Status of every v3 task
+
+[horizontal]
+Ported:: A v4 task with the same name exists.
+Replaced:: Another v4 mechanism does the job.
+Planned:: A port is tracked in an issue.
+Under evaluation:: An issue asks whether and how to port it.
+Removed:: The task has no v4 counterpart, for the reason given.
+Open:: Not decided yet. Comments on the linked issue are welcome.
+
+[options="header",cols="3,2,6,1"]
+|===
+|v3 task |Status |v4 counterpart or reason |Issue
+
+|`generateHTML` |Ported |xref:../015_tasks/03_task_generateHTML.adoc[`generateHTML`] |
+|`generatePDF` |Ported |xref:../015_tasks/03_task_generatePDF.adoc[`generatePDF`] |
+|`generateSite` |Ported |xref:../015_tasks/03_task_generateSite.adoc[`generateSite`]. jBake is replaced by a built-in site generator; jBake headers still work. |
+|`publishToConfluence` |Ported |xref:../015_tasks/03_task_publishToConfluence.adoc[`publishToConfluence`] |
+|`exportExcel` |Ported |xref:../015_tasks/03_task_exportExcel.adoc[`exportExcel`] |
+|`exportPPT` |Ported |xref:../015_tasks/03_task_exportPPT.adoc[`exportPPT`] |
+|`downloadTemplate` |Ported |xref:../015_tasks/03_task_downloadTemplate.adoc[`downloadTemplate`] |
+|`copyThemes` |Ported |xref:../015_tasks/03_task_copyThemes.adoc[`copyThemes`] |
+|`createTask` |Ported |xref:../015_tasks/03_task_createTask.adoc[`createTask`] |
+
+|`customTask` |Replaced |Project-local tasks: a Groovy script with the `// @task` marker in your project's `scripts/` folder (xref:45_custom_tasks.adoc[custom tasks]). |link:{dtc-issue}1666[#1666]
+|`install` |Replaced |`./dtcw4 local install doctoolchain`. The v3 task only printed "docToolchain is installed". |
+
+|`generateDocbook` |Planned |Port as the bridge to pandoc and Word. |link:{dtc-issue}1646[#1646]
+|`exportOpenApi` |Planned |Re-implementation, with options on the command line. |link:{dtc-issue}1648[#1648]
+
+|`generateDeck` |Under evaluation |Modern slide tooling is evaluated before a port. |link:{dtc-issue}1645[#1645]
+|`generateContent` |Under evaluation |Rethought as part of AI-assisted authoring. The v3 task called the OpenAI API. |link:{dtc-issue}1602[#1602]
+|`previewSite` |Under evaluation |Not ported yet. Until then, open `build/microsite/output/index.html`, which `generateSite` names at the end of its run. |link:{dtc-issue}1733[#1733]
+
+|`dependencyUpdates` |Removed (proposed) |It ran the Gradle versions plugin, and v4 has no Gradle at runtime (ADR-3). docToolchain's own dependencies are scanned by Trivy in CI (ADR-11). |link:{dtc-issue}1733[#1733]
+
+|`convertToDocx` |Open |Needs pandoc and the DocBook output of `generateDocbook`. |link:{dtc-issue}1733[#1733]
+|`convertToEpub` |Open |Needs pandoc and the DocBook output of `generateDocbook`. |link:{dtc-issue}1733[#1733]
+|`createReferenceDoc` |Open |Helper for `convertToDocx`; follows its decision. |link:{dtc-issue}1733[#1733]
+|`htmlSanityCheck` |Open |Was a Gradle plugin; v4 needs another way to run the checker. |link:{dtc-issue}1733[#1733]
+|`exportJiraIssues` |Open |The logic exists in `core/` but has no v4 script. The Jira API the v3 task uses answers 410 Gone. |link:{dtc-issue}1525[#1525]
+|`exportJiraSprintChangelog` |Open |The logic exists in `core/` but has no v4 script. |link:{dtc-issue}1733[#1733]
+|`verifyConfluenceApiAccess` |Open |The logic exists in `core/` but has no v4 script. |link:{dtc-issue}1733[#1733]
+|`wipeConfluenceSpace` |Open |The logic exists in `core/` but has no v4 script. |link:{dtc-issue}1733[#1733]
+|`exportConfluence` |Open |The helper scripts `confluenceToAsciiDoc.groovy` and `html2asciidoc.groovy` exist, but no task. |link:{dtc-issue}1733[#1733]
+|`exportMarkdown` |Open |`generateSite` renders Markdown pages directly; HTML and PDF output have no replacement. |link:{dtc-issue}1733[#1733]
+|`exportStructurizr` |Open |Architecture diagrams as code now go through Bausteinsicht (ADR-15), which imports Structurizr DSL. |link:{dtc-issue}1733[#1733]
+|`exportEA` |Open |Windows only (Enterprise Architect via COM). |link:{dtc-issue}1733[#1733]
+|`exportVisio` |Open |Windows only (Visio via PowerShell). |link:{dtc-issue}1733[#1733]
+|`exportChangeLog` |Open | |link:{dtc-issue}1733[#1733]
+|`exportContributors` |Open | |link:{dtc-issue}1733[#1733]
+|`exportMetrics` |Open | |link:{dtc-issue}1733[#1733]
+|`collectIncludes` |Open | |link:{dtc-issue}1733[#1733]
+|`fixEncoding` |Open | |link:{dtc-issue}1733[#1733]
+|`prependFilename` |Open | |link:{dtc-issue}1733[#1733]
+|`globalReferences` |Open | |link:{dtc-issue}1733[#1733]
+|`autobuildSite` |Open |The v3 task ran `bin/autobuildSite.bash` (Linux only). |link:{dtc-issue}1733[#1733]
+|===
+
+The v3 documentation also had a page for `exportDrawIo`. It was never a task: it described how to keep diagrams.net sources inside PNG files, and that workflow needs no task in v4 either.
+
+Some v3 tasks only served the Gradle build itself and had no user-facing purpose: `prepareDist`, `createDist`, `downloadDependencies`, `streamingExecute`, `copyImages` and `verifyPandoc`.
+They are gone with Gradle (ADR-3).
+
+== New in v4
+
+These tasks have no v3 predecessor:
+
+* xref:../015_tasks/03_task_lintAsciiDoc.adoc[`lintAsciiDoc`] checks your AsciiDoc sources.
+* xref:../015_tasks/03_task_installDacli.adoc[`installDacli`] installs dacli, which gives LLM agents section-level access to your documentation.
+* xref:../015_tasks/03_task_installBausteinsicht.adoc[`installBausteinsicht`] installs Bausteinsicht for architecture models and diagrams.
+* xref:../015_tasks/03_task_generateCICD.adoc[`generateCICD`] creates a CI/CD pipeline for your documentation.
+* xref:../015_tasks/03_task_copyLandingPage.adoc[`copyLandingPage`] copies the microsite landing page into your project.
+* xref:../015_tasks/03_task_copyTask.adoc[`copyTask`] copies an installed task into your project, so you can change it.
