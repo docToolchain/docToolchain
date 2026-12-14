@@ -517,6 +517,7 @@ searching issues...
 <li><a href="#_adr_17_dtc_scriptshome_resolve_lib_helpers_and_resources_from_the_installation_not_the_script_location">ADR-17: <code>dtc.scriptsHome</code> — Resolve <code>lib/</code> Helpers and Resources from the Installation, Not the Script Location</a></li>
 <li><a href="#_adr_18_v4_task_dispatch_moves_into_a_groovy_launcher_bash_wrapper_reduced_to_jvm_bootstrap">ADR-18: v4 Task Dispatch Moves into a Groovy Launcher — Bash Wrapper Reduced to JVM Bootstrap</a></li>
 <li><a href="#_adr_19_keep_dtcw_as_bash_and_powershell_scripts_no_go_binary">ADR-19: Keep <code>dtcw</code> as Bash and PowerShell Scripts — No Go Binary</a></li>
+<li><a href="#_adr_20_human_review_follows_the_risk_tier_no_approval_gate_on_every_pr">ADR-20: Human Review Follows the Risk Tier — No Approval Gate on Every PR</a></li>
 <li><a href="#_adr_tbd_1_confluence_api_version_strategy">ADR-TBD-1: Confluence API Version Strategy</a></li>
 <li><a href="#_adr_tbd_2_jira_cloud_vs_server_client_architecture">ADR-TBD-2: Jira Cloud vs. Server Client Architecture</a></li>
 </ul>
@@ -671,6 +672,11 @@ Statuses follow Nygard values (Proposed / Accepted / Superseded / Deprecated). <
 <td class="tableblock halign-left valign-top"><p class="tableblock">ADR-19</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Keep <code>dtcw</code> as Bash and PowerShell Scripts — No Go Binary</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Proposed</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Human Review Follows the Risk Tier — No Approval Gate on Every PR</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Accepted</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ADR-TBD-1</p></td>
@@ -2987,6 +2993,128 @@ diagramServer = 'https://gitlab.company.com/kroki/'</code></pre>
 </li>
 <li>
 <p><strong>Consequences</strong>: The wrappers must stay thin; new logic goes into the Groovy launcher unless it must run before the JVM. The duplicated bootstrap can drift between Bash and PowerShell — tracked as <strong>R-009 (wrapper drift)</strong> in <a href="#section-technical-risks">[section-technical-risks]</a>, mitigated by the bats (<code>dtcw-tests.yaml</code>) and Pester (<code>dtcw.ps1-tests.yaml</code>) suites. Porting the v4 path to <code>dtcw.ps1</code> retires the <strong>"No v4 Windows wrapper path"</strong> debt. Revisit this decision if the bootstrap grows again beyond <strong>install Java, install docToolchain, start JVM or container</strong>, or if the project sets up code signing and notarisation for other reasons — that removes B&#8217;s largest costs.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_adr_20_human_review_follows_the_risk_tier_no_approval_gate_on_every_pr">ADR-20: Human Review Follows the Risk Tier — No Approval Gate on Every PR</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Status</strong>: Accepted</p>
+</li>
+<li>
+<p><strong>Context</strong>: Entire Gates ran on every pull request with four gates: <strong>Approvals</strong>, <strong>Checks</strong>, <strong>Findings</strong> and <strong>Up to date</strong>. The Approvals gate failed until someone approved. ADR-10 rates docToolchain Tier 2, and ADR-11 lists <strong>sampling review (~20 %)</strong> as the human-review measure, not review of every PR. On #1734 and #1735 (December 2026) three things showed:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Red without a defect.</strong> Both PRs had 14 green CI checks and one red gate. The maintainer read the red mark as a CI failure. A check that is red while nothing is wrong teaches people to ignore red, which defeats the purpose of checks (PRD, Vision: the receiver can check whether the message is right).</p>
+</li>
+<li>
+<p><strong>It blocks nothing.</strong> <code>main-4.x</code> has no branch protection, so a PR can be merged while the gate is red.</p>
+</li>
+<li>
+<p><strong>The approval is not a second human.</strong> GitHub does not let the maintainer approve their own PR, so approvals come from <code>raifdmueller</code>, the maintainer&#8217;s AI account. That turns the gate green without any human looking at the change. It is an AI review, which ADR-11 already covers as a separate measure.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Decision</strong>: Human review follows the risk tier.</p>
+<div class="ulist">
+<ul>
+<li>
+<p>For Tier 2, no gate requires an approval on every PR.</p>
+</li>
+<li>
+<p>Sampling review stays the human measure: the maintainer picks the PRs that get a human review.</p>
+</li>
+<li>
+<p>An approval from an AI account counts as AI code review, never as human review.</p>
+</li>
+<li>
+<p>If a module moves to Tier 3, mandatory review is enforced by GitHub branch protection with required reviews on the target branch. It shows a waiting review as pending, not as a failed check.</p>
+</li>
+<li>
+<p><strong>Implementation (2026-12-14):</strong> the Entire GitHub App was removed from the repository. Entire documents no report-only mode, and its <strong>Human Review</strong> gate (shown as "Approvals" in the check) can only be switched off. Its other gates (<strong>Checks</strong>, <strong>Findings</strong>, <strong>Up to date</strong>) went with it. They repeated the CI results GitHub already shows on the PR, and none of them blocked a merge.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Alternatives considered</strong>:</p>
+</li>
+</ul>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Criterion</th>
+<th class="tableblock halign-left valign-top">A: Approval gate on every PR</th>
+<th class="tableblock halign-left valign-top">B: No approval gate (chosen)</th>
+<th class="tableblock halign-left valign-top">C: Branch protection with required review</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Signal quality: red means a real defect</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1 (waiting shows as pending)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fit with Tier 2 sampling review (ADR-10, ADR-11)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (enforces Tier 3 by accident)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (review on every PR)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Effort for a single maintainer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (every PR needs a second account)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–1 (needs a second person or an admin bypass)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Real human oversight</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 (an AI account satisfies it)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 (sampling only)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">? (+1 with a second human maintainer, 0 otherwise)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Total</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–3</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>+3</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>–1 / ?</strong></p></td>
+</tr>
+</tbody>
+</table>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Consequences</strong>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Every red check on a PR means a real problem again.</p>
+</li>
+<li>
+<p>Nothing enforces the ~20 % sampling quota; it can drop unnoticed. Accepted without a tracked risk: Tier 2 changes break documentation at worst, and Git recovers it (ADR-10, blast radius 1).</p>
+</li>
+<li>
+<p>CI results show on the PR as before, through the GitHub checks of each workflow.</p>
+</li>
+<li>
+<p>Entire&#8217;s trail view and its merge summary are gone for this repository. Reinstalling the app brings them back; the <strong>Human Review</strong> gate must then stay off.</p>
+</li>
+</ul>
+</div>
 </li>
 </ul>
 </div>
