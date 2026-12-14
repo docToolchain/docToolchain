@@ -24,6 +24,7 @@
 .dtc-l .navlink:hover { color:var(--ink) !important; }
 @media (max-width:860px){
   .dtc-l .hero-grid, .dtc-l .qs-grid { grid-template-columns:1fr !important; }
+  .dtc-l .hero-h1 { font-size:clamp(30px,9vw,52px) !important; }
   .dtc-l .pipe-grid { grid-template-columns:1fr 1fr !important; }
   .dtc-l .feat-grid, .dtc-l .eco-grid, .dtc-l .chan-grid { grid-template-columns:1fr !important; }
 }
@@ -39,7 +40,7 @@
         <div class="mono" style="font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:12px;margin-bottom:24px">
           <span style="width:26px;height:1px;background:var(--accent);display:inline-block"></span>docs-as-code for humans and LLMs
         </div>
-        <h1 class="sg" style="font-weight:700;font-size:clamp(40px,5.4vw,66px);line-height:1.03;letter-spacing:-0.025em;margin:0 0 22px;color:var(--ink)">
+        <h1 class="sg hero-h1" style="font-weight:700;font-size:clamp(30px,5vw,62px);line-height:1.03;letter-spacing:-0.025em;margin:0 0 22px;color:var(--ink)">
           Better architecture,<br>built together by<br>humans and <span style="color:var(--accent)">LLMs.</span>
         </h1>
         <p style="font-size:18px;line-height:1.6;color:var(--muted);max-width:480px;margin:0 0 32px">
@@ -102,13 +103,13 @@
       <a class="ecocard" href="015_tasks/03_task_installDacli.html" style="display:block;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:26px 24px 22px;transition:transform .15s ease,border-color .15s ease">
         <div class="mono" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px">LLM &harr; LLM</div>
         <h3 class="sg" style="font-weight:600;font-size:21px;letter-spacing:-0.01em;margin:0 0 10px;color:var(--ink)">Ready for the next agent</h3>
-        <p style="font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 18px">dacli gives agents section-level access to large documentation, and <code class="mono" style="font-size:12.5px">AGENTS.md</code> tells them which tools exist. The next agent reads instead of guessing.</p>
+        <p style="font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 18px">dacli gives agents section-level access to large documentation, and <span class="mono" style="font-size:13px;color:var(--ink)">AGENTS.md</span> tells them which tools exist. The next agent reads instead of guessing.</p>
         <span class="mono" style="font-size:12.5px;color:var(--ink)">installDacli &rarr;</span>
       </a>
     </div>
     <p style="font-size:14px;line-height:1.6;color:var(--muted);margin:26px 0 0;max-width:760px">
       <strong style="color:var(--ink);font-weight:600">Checks tell the receiver whether the message is right.</strong>
-      <a class="lnk" href="015_tasks/03_task_lintAsciiDoc.html" style="color:var(--accent)"><code class="mono" style="font-size:13px">lintAsciiDoc</code></a> catches broken AsciiDoc before anyone reads it, human or LLM.
+      <a class="lnk" href="015_tasks/03_task_lintAsciiDoc.html" style="color:var(--accent)"><span class="mono" style="font-size:13.5px">lintAsciiDoc</span></a> catches broken AsciiDoc before anyone reads it, human or LLM.
     </p>
   </section>
 
