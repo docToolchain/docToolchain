@@ -60,6 +60,22 @@ jobs:
           java -cp "lib/*" -DdocDir="$PWD/.smoke" groovy.ui.GroovyMain scripts/generateHTML.groovy
           test -s .smoke/build/html5/smoke.html
 
+      - name: generateHTML smoke (same file name in two directories, #1757)
+        run: |
+          set -euo pipefail
+          mkdir -p .smoke-multi/src/docs/a .smoke-multi/src/docs/b
+          cat > .smoke-multi/docToolchainConfig.groovy <<'EOF'
+          outputPath = 'build'
+          inputPath  = 'src/docs'
+          inputFiles = [[file: 'a/index.adoc', formats: ['html']], [file: 'b/index.adoc', formats: ['html']]]
+          imageDirs  = []
+          EOF
+          printf '= A\n\nAAA\n' > .smoke-multi/src/docs/a/index.adoc
+          printf '= B\n\nBBB\n' > .smoke-multi/src/docs/b/index.adoc
+          java -cp "lib/*" -DdocDir="$PWD/.smoke-multi" groovy.ui.GroovyMain scripts/generateHTML.groovy
+          grep -q AAA .smoke-multi/build/html5/a/index.html
+          grep -q BBB .smoke-multi/build/html5/b/index.html
+
       - name: generateSite smoke (this repo's docs)
         # Renders the full microsite from the PR's docs through the microsite
         # tmp-tree copy — the path that exposes file-outside-tree includes. A
