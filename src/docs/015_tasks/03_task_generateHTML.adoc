@@ -9,6 +9,8 @@ include::../_feedback.adoc[]
 
 Generates HTML5 from your AsciiDoc sources using AsciidoctorJ.
 Output is written to `build/html5/`.
+Each file keeps its directory relative to `inputPath`: `spec/r0/index.adoc` becomes `build/html5/spec/r0/index.html`.
+If two input files would produce the same output file, the task fails.
 
 [source,bash]
 ----

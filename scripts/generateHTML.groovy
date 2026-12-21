@@ -52,6 +52,28 @@ try {
         return
     }
 
+    // Each input keeps its directory relative to inputPath below html5/ (as in v3), so
+    // spec/r0/index.adoc and architecture/index.adoc no longer overwrite each other.
+    // Asciidoctor names the output after the source with its last extension replaced.
+    def outputDirFor = { entry ->
+        def rel = inputPath.toPath().normalize().relativize(new File(inputPath, entry.file).toPath().normalize()).parent
+        (rel == null || rel.startsWith('..')) ? htmlOutputDir : new File(htmlOutputDir, rel.toString())
+    }
+    def outputFileFor = { entry ->
+        new File(outputDirFor(entry), new File(entry.file).name.replaceAll(/\.[^.]+$/, '') + '.html')
+    }
+    def sourceByOutput = [:]
+    htmlFiles.each { entry ->
+        def out = outputFileFor(entry).canonicalPath
+        def src = new File(inputPath, entry.file).canonicalPath
+        if (sourceByOutput.containsKey(out) && sourceByOutput[out].src != src) {
+            throw DtcConfigException.newInstance(
+                "inputFiles '${sourceByOutput[out].file}' and '${entry.file}' would both be written to ${out}. " +
+                "Rename one of the files or move it to another directory.")
+        }
+        sourceByOutput[out] = [src: src, file: entry.file]
+    }
+
     def imageDirs = config.imageDirs ?: ['images']
 
     // Copy the configured image folders into <output>/images so the relative
@@ -92,8 +114,13 @@ try {
 
         println "Processing: ${entry.file}"
 
+        def outputDir = outputDirFor(entry)
+        // images are copied once to html5/images; point nested documents back up to it
+        def depth = outputDir == htmlOutputDir ? 0 : htmlOutputDir.toPath().relativize(outputDir.toPath()).nameCount
+        def imagesDir = '../' * depth + 'images'
+
         def attrs = Attributes.builder()
-            .imagesDir('images')
+            .imagesDir(imagesDir)
             .sourceHighlighter(config.sourceHighlighter ?: 'rouge')
             .tableOfContents(true)
             .attribute('toc', config.toc ?: 'left')
@@ -107,7 +134,7 @@ try {
         def options = Options.builder()
             .backend('html5')
             .safe(safeMode)
-            .toDir(htmlOutputDir)
+            .toDir(outputDir)
             .mkDirs(true)
             .baseDir(sourceFile.parentFile)
             .attributes(attrs)
@@ -115,7 +142,7 @@ try {
 
         try {
             asciidoctor.convertFile(sourceFile, options)
-            def outputFile = new File(htmlOutputDir, sourceFile.name.replaceAll(/\.(adoc|ad|asciidoc)$/, '.html'))
+            def outputFile = outputFileFor(entry)
             println "  -> ${outputFile.absolutePath} (${String.format('%.1f', outputFile.length() / 1024.0)} KB)"
         } catch (Exception e) {
             System.err.println "Failed: ${entry.file} — ${e.message}"
