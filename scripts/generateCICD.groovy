@@ -1,5 +1,6 @@
 #!/usr/bin/env groovy
 // @task
+// @args optional
 // v4: Scaffold a docToolchain CI/CD pipeline (dtcw4-based) for GitHub or GitLab
 
 def docDir = System.getProperty('docDir', '.')

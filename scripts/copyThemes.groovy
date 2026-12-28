@@ -1,5 +1,6 @@
 #!/usr/bin/env groovy
 // @task
+// @args required
 // v4: Copy a built-in theme (jBakeTheme or pdfTheme) into your project for customization
 
 def docDir = System.getProperty('docDir', '.')

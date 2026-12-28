@@ -61,6 +61,12 @@ It also shows up in the task list, under its own heading:
 You can of course create the file by hand instead — the only requirement is the
 `// @task` marker near the top.
 
+If the task takes a positional argument, add `// @args required` (or
+`// @args optional`) next to the `// @task` marker. This lets `dtcw` tell the
+argument apart from a following task in a multi-task call. Without it, a token
+that matches a task name starts the next task; `// @args required` makes the
+next non-option token always an argument of this task.
+
 === Reusing docToolchain's helpers
 
 A custom task can reuse the bundled helpers (for example `DtcConfig` to read

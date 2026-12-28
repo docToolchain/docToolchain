@@ -50,7 +50,8 @@ srcDir.eachFileRecurse { f ->
 
 if (!pptFiles) {
     println "No .pptx files found in ${srcDir.absolutePath}"
-    System.exit(0)
+    // Plain return, not System.exit(0): the launcher may still have tasks to run.
+    return
 }
 
 def failed = false

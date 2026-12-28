@@ -17,6 +17,17 @@ Each task is a self-contained `.groovy` file in the `scripts/` directory.
 ./dtcw4 local <taskName>
 ----
 
+=== Running Several Tasks
+
+Several tasks in one call run in order, as in v3. The call stops with the exit code of the first task that fails.
+
+[source,bash]
+----
+./dtcw4 local generateHTML generateSite
+----
+
+A token that names a task starts the next task; other tokens are arguments of the current task. A task that accepts a positional argument declares it in its header with `// @args required` (the next non-option token is always its argument, even if it names a task) or `// @args optional` (a token that names a task starts the next task instead). This keeps `./dtcw copyTask generateHTML` copying `generateHTML` while `./dtcw generateHTML generateSite` runs both. Project-local tasks use the same rule; a custom task that takes a positional argument needs one of those header lines too.
+
 === Listing Available Tasks
 
 [source,bash]

@@ -1,5 +1,6 @@
 #!/usr/bin/env groovy
 // @task
+// @args required
 // v4: Copy an installed task script into the current project so it can be
 // modified (monkey-patching, see ADR-16). The project copy shadows the
 // installed task of the same name; dtcw warns when it runs the override.

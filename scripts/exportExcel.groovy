@@ -37,7 +37,8 @@ srcDir.eachFileRecurse { f ->
 
 if (!tree) {
     println "No .xlsx files found in ${srcDir.absolutePath}"
-    System.exit(0)
+    // Plain return, not System.exit(0): the launcher may still have tasks to run.
+    return
 }
 
 def exportSheet = { sheet, evaluator, targetFileName ->
