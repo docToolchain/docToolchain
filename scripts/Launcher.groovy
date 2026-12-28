@@ -34,39 +34,46 @@ launcher.scriptsHome = scriptsHome
 launcher.docDir = docDir
 launcher.projectScriptsDirName = projectScriptsDirName
 
-def task = args[0]
-def taskArgs = (args.length > 1) ? args[1..-1] : []
+def argv = args as List
 
 // `dtcw tasks` — list available tasks (installed + project-local).
-if (task == 'tasks') {
-    if (taskArgs.contains('--group')) {
+if (argv[0] == 'tasks') {
+    if (argv.contains('--group')) {
         System.err.println "Note: v4 uses direct script invocation. --group is ignored."
     }
     print launcher.renderTaskList()
     System.exit 0
 }
 
-def res = launcher.resolve(task)
-if (!res.script) {
-    System.err.println ""
-    System.err.println "Error: Unknown task '${task}'"
-    System.err.println ""
-    def sugg = launcher.suggestions(task)
-    if (sugg) {
-        System.err.println "Did you mean:"
-        sugg.each { System.err.println "  ${it}" }
+// Run each named task in order, in this JVM; non-task tokens stay arguments
+// of the current task (see TaskLauncher.parseInvocations).
+def invocations = launcher.parseInvocations(argv)
+invocations.each { inv ->
+    def task = inv.task
+    def taskArgs = inv.args ?: []
+
+    def res = launcher.resolve(task)
+    if (!res.script) {
         System.err.println ""
+        System.err.println "Error: Unknown task '${task}'"
+        System.err.println ""
+        def sugg = launcher.suggestions(task)
+        if (sugg) {
+            System.err.println "Did you mean:"
+            sugg.each { System.err.println "  ${it}" }
+            System.err.println ""
+        }
+        System.err.println "Run './dtcw tasks' to see all available tasks."
+        System.err.println ""
+        System.exit 2
     }
-    System.err.println "Run './dtcw tasks' to see all available tasks."
-    System.err.println ""
-    System.exit 2
+
+    // Transparency: announce a project-local override / custom task (ADR-16).
+    if (res.note) System.err.println res.note
+
+    // Run the resolved task script in this JVM. dtc.scriptsHome is already set, so
+    // the task resolves its lib/ helpers from the installation (ADR-17) regardless
+    // of where the script file lives.
+    def shell = new GroovyShell(this.class.classLoader, new Binding())
+    shell.run(res.script as File, taskArgs as String[])
 }
-
-// Transparency: announce a project-local override / custom task (ADR-16).
-if (res.note) System.err.println res.note
-
-// Run the resolved task script in this JVM. dtc.scriptsHome is already set, so
-// the task resolves its lib/ helpers from the installation (ADR-17) regardless
-// of where the script file lives.
-def shell = new GroovyShell(this.class.classLoader, new Binding())
-shell.run(res.script as File, taskArgs as String[])

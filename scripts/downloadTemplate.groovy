@@ -1,5 +1,6 @@
 #!/usr/bin/env groovy
 // @task
+// @args optional
 // v4: Download and install documentation templates (arc42, req42, or custom)
 
 import java.nio.file.Files

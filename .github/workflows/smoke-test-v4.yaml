@@ -46,6 +46,12 @@ jobs:
           cp build/lib/*.jar lib/
           echo "lib/ contains $(ls lib/*.jar | wc -l) JARs"
 
+      - name: Launcher tests (task parsing + multi-task dispatch)
+        run: |
+          set -euo pipefail
+          java -cp "lib/*" groovy.ui.GroovyMain scripts/lib/TaskLauncherTest.groovy
+          java -cp "lib/*" groovy.ui.GroovyMain scripts/lib/LauncherTest.groovy
+
       - name: generateHTML smoke (minimal fixture)
         run: |
           set -euo pipefail

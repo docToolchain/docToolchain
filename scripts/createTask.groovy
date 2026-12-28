@@ -1,5 +1,6 @@
 #!/usr/bin/env groovy
 // @task
+// @args optional
 // v4: Scaffold a new project-local custom task (see ADR-16).
 // Usage: ./dtcw createTask [taskName]
 // Creates <projectScriptsDir>/<taskName>.groovy in the current project with a

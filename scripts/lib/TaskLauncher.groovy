@@ -31,12 +31,46 @@ class TaskLauncher {
         f.withReader { r -> (1..5).any { (r.readLine() ?: '').contains('// @task') } }
     }
 
+    /** Task names accepted by the wrapper: letter first, then letters, digits, _ or -. */
+    static boolean isValidTaskName(String name) {
+        name != null && name ==~ /[a-zA-Z][a-zA-Z0-9_-]*/
+    }
+
+    /**
+     * Positional-argument declaration from a task's header (first 5 lines):
+     * 'required' for `// @args required`, 'optional' for `// @args` (or
+     * `// @args optional`), null when the task declares no positional argument.
+     */
+    static String argMode(File f) {
+        if (f == null || !f.isFile()) return null
+        def lines = []
+        f.withReader { r ->
+            5.times {
+                def line = r.readLine()
+                if (line != null) lines << line
+            }
+        }
+        if (!lines.any { it.contains('// @task') }) return null
+        def decl = lines.find { it.contains('// @args') }
+        if (decl == null) return null
+        def rest = decl.substring(decl.indexOf('// @args') + '// @args'.length()).trim().toLowerCase()
+        rest.startsWith('required') ? 'required' : 'optional'
+    }
+
+    String argModeFor(String task) {
+        if (!isValidTaskName(task)) return null
+        def res = resolve(task)
+        argMode(res.script as File)
+    }
+
     File projectTaskScript(String task) {
+        if (!isValidTaskName(task)) return null
         def f = new File(projectDir(), "${task}.groovy")
         isTask(f) ? f : null
     }
 
     File installedTaskScript(String task) {
+        if (!isValidTaskName(task)) return null
         def f = new File(installedDir(), "${task}.groovy")
         isTask(f) ? f : null
     }
@@ -100,6 +134,56 @@ class TaskLauncher {
         }
         sb << '\n' << 'Usage: ./dtcw [environment] <task>\n' << '\n'
         sb.toString()
+    }
+
+    /**
+     * Split the raw CLI arguments into ordered task invocations, each a map
+     * [task: String, args: List<String>].
+     *
+     * A token that names a runnable task starts the next invocation. Tokens
+     * that do not name a task — and options starting with '-' — are arguments
+     * of the current task. A task that declares a positional argument
+     * (`// @args required` / `// @args [optional]` in its header) consumes its
+     * first non-option token as that argument: 'required' even when the token
+     * names another task (so `copyTask generateHTML` keeps working), 'optional'
+     * only when it does not name a task (so `createTask generateHTML` runs both).
+     */
+    List<Map> parseInvocations(List<String> argv) {
+        if (!argv) return []
+        def invocations = []
+        Map<String, String> modeCache = [:]
+        def modeOf = { String name ->
+            if (!modeCache.containsKey(name)) modeCache[name] = argModeFor(name)
+            modeCache[name]
+        }
+        def current = [task: argv[0], args: []]
+        invocations << current
+        String mode = modeOf(argv[0])
+        boolean positionalFilled = false
+        for (int i = 1; i < argv.size(); i++) {
+            String token = argv[i]
+            if (token == null) continue
+            boolean option = token.startsWith('-')
+            boolean taskToken = isValidTaskName(token) && resolve(token).script != null
+            boolean ownArg
+            if (!positionalFilled && mode == 'required') {
+                ownArg = true
+            } else if (taskToken) {
+                ownArg = false
+            } else {
+                ownArg = true
+            }
+            if (ownArg) {
+                current.args << token
+                if (!option) positionalFilled = true
+            } else {
+                current = [task: token, args: []]
+                invocations << current
+                mode = modeOf(token)
+                positionalFilled = false
+            }
+        }
+        return invocations
     }
 
     /** Near-name suggestions for an unknown task (substring match, both directions). */
